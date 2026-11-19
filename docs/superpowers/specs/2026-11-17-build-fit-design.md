@@ -1,41 +1,41 @@
-# CraftSense Build + Fit Design
+# CraftSense Build + Fit 设计
 
-**Date:** 2026-11-17  
-**Status:** Approved for implementation planning  
-**Scope:** Extend CraftSense from build-only decision-point skills to a separate Fit capability that calibrates observables and thresholds from user-provided data.
+**日期：** 2026-11-17  
+**状态：** 已通过设计讨论，待实现计划  
+**范围：** 将 CraftSense 从「仅构建决策点技能」扩展为可独立触发的 Fit 能力，依据用户数据校准观测指标与阈值。
 
-## Problem
+## 问题
 
-CraftSense today only supports authoring a decision-point skill (intent → decision graph → `SKILL.md` → trial run → revise → description tuning). It does not systematically calibrate **what to observe** and **where thresholds sit** against domain examples.
+CraftSense 目前只覆盖编写决策点技能的流程（意图 → 决策点图 → `SKILL.md` → 试跑 → 怎么改 → description 调优），没有系统性地根据领域示例去校准「看什么」和「阈值落在哪」。
 
-Users often start from a blog, tutorial, or paper, get a decision-point skill via Build, then have domain data (sometimes labeled, sometimes not). Fit should let an LLM iterate on indicators and thresholds without a preset case schema, while leaving graph topology alone.
+常见用法是：用户给一篇博客、教程或论文，先用 Build 得到决策点技能，再手头有领域数据（有的有标注/明确结果，有的没有）。Fit 应让 LLM 在**不预设案例 schema** 的前提下迭代指标与阈值，且**不动**决策点图的拓扑（允许做法与跳转）。
 
-## Goals
+## 目标
 
-- Add **Fit** as a first-class, separately triggerable capability alongside **Build** (rename of today’s create flow).
-- Fit adjusts only **观测指标** and **阈值** on existing decision points.
-- Accept human-provided data in arbitrary form; support tasks with and without clear gold outcomes.
-- After the user confirms stopping criteria, Fit runs hands-off (对照自检 loops), then returns results for final human acceptance.
-- Persist changes in `decision-graph.md`, sync `SKILL.md`, and append `references/fit-log.md`.
+- 将今日的 create 更名为 **Build**，并增加可单独触发的 **Fit**。
+- Fit **只改**各决策点上的 **观测指标** 与 **阈值**。
+- 接受人工提供的任意形态数据；有金标、无金标都能走。
+- 用户确认停准之后，Fit **放手自迭代**（对照自检），结束后交人终验。
+- 改动写入 `decision-graph.md`，同步 `SKILL.md`，并追加 `references/fit-log.md`。
 
-## Non-goals
+## 非目标
 
-- Changing allowed actions or next-hop topology inside Fit (that returns to Build / 怎么改).
-- Prescribing a fixed eval JSON schema for user cases.
-- Requiring numeric thresholds in every domain (qualitative thresholds are allowed).
-- Replacing Build-time 试跑 with Fit.
-- Full skill-creator-style workspace/benchmark harness in this iteration.
+- 在 Fit 内增删允许做法或改跳转（应回到 Build / 怎么改）。
+- 规定用户案例必须用固定的 eval JSON schema。
+- 强迫每个领域都写出数值阈值（允许定性阈值）。
+- 用 Fit 替代 Build 阶段的试跑。
+- 本轮不上 skill-creator 式的完整 workspace / benchmark 框架。
 
-## Naming
+## 命名
 
-| Name | Role |
+| 名称 | 作用 |
 |------|------|
-| **Build** | Former create: materials → decision-point skill. |
-| **Fit** | Calibrate 观测指标 / 阈值 from user data on an existing skill. |
+| **Build** | 原 create：从材料构建决策点技能。 |
+| **Fit** | 在已有技能上，用用户数据校准观测指标 / 阈值。 |
 
-CraftSense’s own `description` should keep colloquial triggers (“创建”“做个技能”“拟合”“调阈值”) so old phrasing still routes correctly.
+CraftSense 自身的 `description` 仍应保留口语触发词（「创建」「做个技能」「拟合」「调阈值」等），避免旧说法触发不到。
 
-## Architecture
+## 架构
 
 ```text
 材料(博客/教程/论文)
@@ -55,22 +55,22 @@ CraftSense’s own `description` should keep colloquial triggers (“创建”�
               → 用户终验
 ```
 
-- Build and Fit are **independent entry points**. Recommended order is Build then Fit; neither is mandatory after the other.
-- Shared artifact: the domain skill directory, especially `references/decision-graph.md`.
+- Build 与 Fit 是**独立入口**。推荐顺序是先 Build 再 Fit，但不互相强制绑定。
+- 共用产物：领域技能目录，尤其是 `references/decision-graph.md`。
 
-## Decision graph format (Build-mandatory)
+## 决策点图格式（Build 强制）
 
-Each decision point remains an `##` section. Fields:
+每个决策点仍用二级标题 `##`。字段如下：
 
-| Field | Build | Fit |
-|-------|--------|-----|
-| 看什么 | Write | Usually unchanged; light wording align with indicators OK |
-| 按什么判 | Write (qualitative summary) | May tweak wording to match new thresholds; must not change branch philosophy |
-| **观测指标** | **Required** | **Editable** |
-| **阈值** | **Required** (may start coarse or qualitative) | **Editable** |
-| 允许做法 + 下一步 | Write | **Read-only** |
+| 字段 | Build | Fit |
+|------|--------|-----|
+| 看什么 | 写 | 一般不动；为与指标对齐可轻微改措辞 |
+| 按什么判 | 写（定性总述） | 可随新阈值微调表述；不得改变分支哲学 |
+| **观测指标** | **必写** | **可改** |
+| **阈值** | **必写**（可先粗、可定性） | **可改** |
+| 允许做法 + 下一步 | 写 | **只读** |
 
-Example:
+示例：
 
 ```markdown
 ## 带不带伞
@@ -83,63 +83,63 @@ Example:
 - 不带 → 结束
 ```
 
-Thresholds may be numeric, ranges, ordinal, or qualitative (“明显偏高”). Do not invent false precision.
+阈值可以是数值、区间、序数或定性说法（如「明显偏高」）。没有数就不要硬造假精度。
 
-### Legacy graphs missing the two sections
+### 缺少两节的旧图
 
-Fit’s **first round is backfill only**: infer 观测指标 / 阈值 from 看什么 / 按什么判 and available materials; write them into the graph and sync `SKILL.md`; do not run multi-round calibration in that round. Then ask whether to start Fit (or, if data and confirmed stop criteria already exist, proceed into calibration rounds).
+Fit 的**第一轮只做补齐**：从「看什么 / 按什么判」和已有材料推断观测指标与阈值，写入图并同步 `SKILL.md`；这一轮不做多轮拟合。补齐后询问是否开始 Fit（若用户已给数据且停准已确认，则可直接进入拟合轮）。
 
-## Build (retained behavior + delta)
+## Build（保留行为 + 增量）
 
-Keep the current authoring loop:
+保留现有编写循环：
 
-1. Capture intent (and mine conversation before asking).
-2. Distinguish ordinary steps vs decision points.
-3. Write `references/decision-graph.md` with the six-field shape above.
-4. Write `SKILL.md` + progressive `references/`; require subagent judgment rule at decision points.
-5. Trial run (2–3 realistic utterances) and 怎么改.
-6. Optional description / trigger tuning.
+1. 弄清意图（先挖对话，再问缺的）。
+2. 区分普通步骤与决策点。
+3. 写 `references/decision-graph.md`，采用上文六字段形态。
+4. 写 `SKILL.md` + 渐进披露的 `references/`；决策点须写明优先交 subagent 判断。
+5. 试跑（两三句真人会说的话）与怎么改。
+6. 可选的 description / 触发调优。
 
-**Delta vs today’s create:** every new decision point must include 观测指标 and 阈值; capability name and triggers use Build.
+**相对今日 create 的增量：** 每个新决策点必须含观测指标与阈值；能力名与触发语改用 Build。
 
-## Fit procedure
+## Fit 规程
 
-### Preconditions
+### 前提
 
-- A domain skill directory with a usable `decision-graph.md`.
-- User-provided data (any files or pasted cases). No required schema: if a case has an expected outcome, align to it; if not, judge narrative/reason coherence.
-- Stopping criteria **confirmed by the user** (see below).
+- 领域技能目录中已有可用的 `decision-graph.md`。
+- 用户提供的数据（任意文件或粘贴案例）。不要求 schema：有期望结果则对齐结果；没有则看叙述/理由是否自洽。
+- **停准已由用户确认**（见下）。
 
-### Stopping criteria (before iteration)
+### 停准（迭代开始前）
 
-1. Extract from user materials (blog / tutorial / paper / in-skill sources): success bars, acceptance language, suggested indicators/thresholds.
-2. If unclear → host agent **web-searches** domain norms; propose concrete, checkable stop statements (not vague “as good as possible”).
-3. Present sources (material vs search) and draft stop criteria → user edits and confirms.
-4. If during Fit the stop criteria conflict with the data, **pause and ask**; do not silently replace the ruler.
+1. 从用户材料（博客 / 教程 / 论文 / 技能内引用的原材料）提取：成功标准、验收说法、建议的指标或阈值。
+2. 若不清楚 → 宿主 agent **上网检索**同领域惯例；整理成可检验的停准候选（不要空泛的「尽量好」）。
+3. 展示来源（材料原文 vs 检索）与拟采用停准 → 用户修改并定稿。
+4. Fit 过程中若发现停准与数据明显冲突 → **暂停询问**；不得擅自换尺子继续跑。
 
-CraftSense defines this **process**, not a universal numeric KPI. Examples of operable stops (domain-specific wording left to materials/search/user): “all labeled cases coherent under current thresholds”; “no major contradictions on unlabeled cases and one round with no material change.”
+CraftSense 只规定这一**流程**，不规定统一数值 KPI。可操作停准的例子（具体措辞由材料/检索/用户定）：「有对错标记的案例在当前阈值下全部说得通」；「无金标案例无重大自相矛盾，且连续一轮无实质改动」。
 
-### Iteration (hands-off after stop criteria confirmed)
+### 迭代（停准确认后放手跑）
 
-1. **Load:** graph, `SKILL.md`, user data, confirmed stop criteria, existing `fit-log` if any.
-2. **对照自检:** For each usable case, apply current indicators + thresholds at the relevant decision point(s); record chosen branch, coherence vs case, which indicator/threshold blocked alignment.
-3. **Propose:** Changes only to 观测指标 / 阈值 (add/remove indicators, tighten/loosen thresholds, refine qualitative wording). Forbidden: editing allowed actions or next hops.
-4. **Write:** Update `decision-graph.md` → sync corresponding judgment text and example numbers/phrasing in `SKILL.md` → append a round to `references/fit-log.md`.
-5. **Stop** when confirmed stop criteria are met, or one full round yields no material improvement / no substantive edits → hand final graph, sync highlights, and fit-log summary to the user for acceptance.
+1. **读入：** 图、`SKILL.md`、用户数据、已确认停准、既有 `fit-log`（若有）。
+2. **对照自检：** 对每条可用案例，用当前指标 + 阈值走相关决策点；记录所选分支、与案例是否一致/说得通、卡在哪个指标或阈值。
+3. **提案：** 只改观测指标 / 阈值（增删指标、收紧或放宽阈值、 refining 定性说法）。禁止改允许做法与跳转。
+4. **落盘：** 更新 `decision-graph.md` → 同步 `SKILL.md` 中对应判断说明与例子里的数字/说法 → 向 `references/fit-log.md` 追加一轮。
+5. **停止：** 达到用户确认的停准，或一整轮无实质改善 / 无实质改动 → 把最终图、同步要点、fit-log 摘要交给用户终验。
 
-### Fit vs 试跑
+### Fit 与试跑
 
-Fit does not replace Build’s trial-run loop. Trial run remains qualitative human acceptance of the skill. Fit is for calibrating indicators/thresholds when data is available.
+Fit 不替代 Build 的试跑。试跑仍是对人感上的技能验收；Fit 专注「有数据时把指标和阈值拟合到材料所暗示的标准」。
 
-### Anti-patterns
+### 反模式
 
-- Insufficient data → explain what is missing; leave graph unchanged rather than forcing edits.
-- Failures that need new branches or different hops → do not fix inside Fit; recommend Build / 怎么改.
-- No one-off thresholds that only patch a single case; generalize into indicator or threshold updates (same spirit as current 怎么改).
+- 数据不足以支撑任何阈值改动 → 说明缺什么，保留原图，不硬改。
+- 问题出在缺分支或跳转错误 → 不在 Fit 内改拓扑；建议回到 Build / 怎么改。
+- 禁止为单条案例加一次性特例阈值；应推广成指标或阈值的一般调整（延续现有「怎么改」原则）。
 
 ## `references/fit-log.md`
 
-Create if missing. Suggested shape:
+没有则创建。建议结构：
 
 ```markdown
 # Fit 日志
@@ -157,40 +157,40 @@ Create if missing. Suggested shape:
 - 是否继续：未达停准 / 已达停准 / 无实质改善故停
 ```
 
-Final acceptance package: last-round summary + indicator/threshold diff vs pre-Fit.
+终验材料：最后一轮摘要 + 相对 Fit 前的指标/阈值 diff。
 
-## Trigger routing
+## 触发路由
 
-- “做个技能 / 从这篇教程写技能 / 创建决策点技能” → **Build**.
-- “用这些数据拟合 / 调观测指标和阈值 / fit” → **Fit**.
-- Vague “改一改” without data → Build / 怎么改, not Fit.
-- Fit with missing two sections → backfill round first.
+- 「做个技能 / 从这篇教程写技能 / 创建决策点技能」→ **Build**。
+- 「用这些数据拟合 / 调观测指标和阈值 / fit」→ **Fit**。
+- 含糊的「改一改」且未给数据 → Build / 怎么改，不走 Fit。
+- Fit 时图缺两节 → 先走补齐轮。
 
-## Testing intent (design-level)
+## 测试意向（设计层）
 
-1. Umbrella mini-domain: Build graph with both sections → Fit on mixed labeled/unlabeled cases → only those sections change; fit-log readable.
-2. Non-numeric tutorial: qualitative thresholds still allow stop-criteria confirmation and at least one self-check round.
-3. Legacy graph without the two sections: backfill does not alter actions/hops.
+1. 「带伞」小域：Build 出含两节的图 → 用有/无金标混合案例做 Fit → 只改两节，fit-log 可读。
+2. 无数值的教程：定性阈值仍能完成停准确认与至少一轮自检。
+3. 缺两节的旧图：补齐轮不误改做法/跳转。
 
-## Implementation sketch (out of scope for coding now)
+## 实现草图（本文件不要求写代码）
 
-Primary deliverable is updating CraftSense’s own `SKILL.md` (under the skill directory used by the project) to:
+主要交付是更新 CraftSense 自身的 `SKILL.md`（项目所用技能目录）：
 
-- Rename create framing to Build.
-- Mandate 观测指标 / 阈值 in the graph section.
-- Add a Fit section covering stop criteria, loop, sync rules, fit-log, and routing.
-- Optionally refresh `figures/draw_design_overview.py` / overview figure to show Build + Fit.
+- 将 create 表述改为 Build。
+- 在决策点图一节强制观测指标 / 阈值。
+- 增加 Fit 专节：停准、循环、同步规则、fit-log、路由。
+- 可选：更新 `figures/draw_design_overview.py` / 总览图，画出 Build + Fit。
 
-No new runtime package or eval harness in this design.
+本设计不引入新的运行时包或 eval 框架。
 
-## Decisions log (brainstorming)
+## 讨论结论摘要
 
-- Optimize **A**: indicators and thresholds only; not topology.
-- Data: human-provided, **no preset schema**; labeled and unlabeled both supported.
-- Human role during iteration: **A** hands-off; final acceptance by user; stop criteria user-gated.
-- Self-check: **对照式自检** on provided cases.
-- Stop criteria: materials → else web search → **user decides**.
-- Entry points: **B** Build and Fit separately triggerable.
-- Artifacts: **B+C** sync `SKILL.md` and keep `fit-log`.
-- Graph: Build **requires** the two Fit-editable sections.
-- Naming: **Create → Build**.
+- 优化对象：**仅**观测指标与阈值，不动拓扑。
+- 数据：人工提供，**不预设 schema**；有/无金标均支持。
+- 迭代中人的角色：过程放手；终验给人；**停准由用户拍板**。
+- 自检方式：对用户案例做**对照式自检**。
+- 停准来源：材料 → 否则检索 → **用户决定**。
+- 入口：**Build 与 Fit 可分开触发**。
+- 产物：同步 `SKILL.md`，并保留 `fit-log`。
+- 图格式：Build **强制**两节可拟合字段。
+- 命名：**Create → Build**。
