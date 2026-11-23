@@ -1,1 +1,10 @@
+# dev：跟踪设计/计划文档；图由脚本生成，默认不入库
 figures/*
+
+# 常见噪音
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.tmp
+.cursor/
