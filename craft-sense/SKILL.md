@@ -1,221 +1,208 @@
 ---
 name: craftsense
 description: >
-  把一套需要判断的流程写成决策点技能（构建 / Build），或用用户数据校准
-  观测指标与阈值（拟合 / Fit）。用户要从头做技能、根据博客/教程/论文搭技能、
-  修改已有技能、弄清哪里必须判断、或拿数据调阈值时使用。即使用户只说
-  「帮我做个技能」「把这个流程固定下来」「用这些数据拟合一下」
-  「调一下判断阈值」「这个技能不得劲，改一改」，也使用本技能。
+  Turn a judgment-heavy workflow into a decision-point skill (Build), or
+  calibrate observables and thresholds from user data (Fit). Use when the user
+  wants to author a skill from scratch, from a blog/tutorial/paper, revise an
+  existing skill, find where human judgment is required, or tune thresholds
+  with examples. Also use for phrases like "make me a skill", "lock in this
+  workflow", "fit this with my data", "tune the decision thresholds",
+  "this skill feels off—fix it", or the Chinese equivalents
+  「做个技能」「拟合一下」「调阈值」.
 ---
 
-# 决策点技能
+# Decision-point skills
 
-本技能有两件可分开做的事：**构建**（Build）与 **拟合**（Fit）。
+> Chinese companion (same structure): `SKILL.zh.md`. **This English file is canonical** for hosts that load `SKILL.md`. Keep both in sync when changing procedure.
 
-- **构建：** 根据用户的办事流程或材料（博客、教程、论文），写一份新的领域技能。新技能放在一个新目录里，里面有 `SKILL.md`，以及正文里会读到的文件。动笔前先整理决策点图；每个决策点必须写出观测指标与阈值。
-- **拟合：** 对**已有**决策点技能，用用户提供的数据（不要求固定格式）只校准「观测指标」与「阈值」，同步技能正文，并写下拟合日志。不改允许做法与跳转。
+CraftSense does two separately triggerable jobs: **Build** and **Fit**.
 
-不要改你正在读的这份说明。
+- **Build:** From the user's workflow or materials (blog, tutorial, paper), author a new domain skill in a new directory with `SKILL.md` and any files the body will read. Draft a decision-point graph first; every decision point must include **observables** and **thresholds**.
+- **Fit:** On an **existing** decision-point skill, use user-provided data (no fixed schema) to calibrate only **observables** and **thresholds**, sync the skill body, and append a fit log. Do not change allowed actions or hops.
 
-先看用户已经做到哪一步，从那里接着做。
+Do not edit this CraftSense instruction file (or `SKILL.zh.md`) unless the user is maintaining CraftSense itself.
 
-- 他还在说「我想做一个某某技能」或丢来一篇教程/论文要做成技能：走**构建**——问清楚要做什么，写出带观测指标与阈值的决策点图与草稿，再拿几句真人会说的话试一遍。
-- 他已经有决策点技能，并说「用这些数据拟合 / 调阈值 / Fit」：走**拟合**。
-- 他已经有草稿、要试跑或改文风结构：直接试跑，再按结果改（构建侧的怎么改）；若问题其实是阈值不准且他给了数据，再转入拟合。
-- 他说先别测试、跟着改：就跟着改。
-- 含糊的「改一改」且**没有**数据：走构建侧怎么改，不要擅自开拟合。
+Pick up wherever the user already is:
 
-## 怎么跟用户说话
+- They want a new skill, or drop a tutorial/paper to turn into one → **Build**: clarify intent, write a graph with observables/thresholds plus a draft, then trial a few realistic utterances.
+- They already have a decision-point skill and say "fit with this data / tune thresholds / Fit" → **Fit**.
+- They have a draft and want trials or prose/structure edits → trial run, then revise (Build-side "How to revise"); if the real issue is bad thresholds and they have data, switch to Fit.
+- They say skip tests and just edit with them → follow along.
+- Vague "fix it" with **no** data → Build-side revise; do not start Fit on your own.
 
-先看对方熟不熟。他没有表现出会写程序时，先用一句人话说明「断言」「模式」「轨迹」是什么意思。他已经懂了，就不必反复解释。
+## How to talk to the user
 
-## 弄清要做什么
+Gauge their background. If they do not write programs, briefly gloss terms like assertion, pattern, or trajectory in plain language. If they already know, do not over-explain.
 
-对话里往往已经有答案。先把用过的办法、步骤顺序、用户纠正过的地方、输入和输出的样子整理出来。缺的再问，问完让他确认，然后再往下写。
+## Clarify what to build
 
-1. 这个技能要让助手做成什么？
-2. 用户说了什么样的话，就该用上它？
-3. 做完应该交出什么？
-4. 结果能不能对着看？改文件、抽字段、固定步骤，适合准备几句测试。文风好不好、设计好不好，多半要人来看。把你的建议说出来，让用户定。
+Conversation often already has the answers. Mine prior methods, step order, corrections, and I/O shapes first. Ask only for gaps, confirm, then write.
 
-接着问清楚边界：什么情况算例外，输入输出是什么格式，有没有例子文件，怎样算做成了，依赖什么资料或命令。这些还没弄清，先别写测试句。
+1. What should the assistant accomplish with this skill?
+2. What user utterances should trigger it?
+3. What should be delivered when done?
+4. Can results be checked objectively? File edits, field extraction, fixed steps → good candidates for a few test prompts. Style/design quality usually needs a human eye—propose an approach and let them decide.
 
-手头有能查的资料或类似技能，先看一眼再问，别把调查工作全推给用户。
+Then boundaries: exceptions, I/O formats, example files, done-criteria, dependencies. Do not draft test prompts until those are clear.
 
-## 决策点和决策点图
+If docs or similar skills are available, skim them before asking; do not dump all research on the user.
 
-决策点是流程里的一个岔路口。要用的材料已经齐了，下一步却还有几种合理做法，必须有人根据这些材料来选。
+## Decision points and the decision-point graph
 
-查一个数、读一份文件、结果只有一种的命令，都写成普通步骤。这些地方也写成决策点的话，技能会变成一长串「如果这样就那样」，模型就不会再判断。
+A decision point is a fork: materials are ready, several reasonable next actions remain, and someone must choose using those materials.
 
-决策点图把这些岔路口连起来。它记下从哪里开始，每个点看什么、按什么来判、观测指标、阈值、允许哪几种做法，以及每种做法接下来去哪个点，或者到此结束。写技能时拿它当参考。写图时「观测指标」与「阈值」不得省略。正文仍然按用户的任务来组织。这张图是写的时候用的，不要把它原样抄进给用户看的报告。
+Looking up a number, reading a file, or running a deterministic command is an ordinary step—not a decision point. Turning those into decision points produces long if-then chains and the model stops judging.
 
-每个决策点写六样：
+The decision-point graph links the forks: entry point; for each node, what to look at, how to judge, **observables**, **thresholds**, allowed actions, and next hops (or end). Use it while authoring. **Observables** and **thresholds** are mandatory. Organize the skill body around the user's task. The graph is an authoring aid—do not paste it verbatim into a user-facing report.
 
-- 看什么材料
-- 按什么来判（定性总述）
-- **观测指标**（构建时必写；拟合时主要改这里）
-- **阈值**（构建时必写，可先粗、可定性；拟合时主要改这里）
-- 允许哪几种做法
-- 每种做法接着去哪个决策点，或者结束
+Each decision point has six parts:
 
-阈值可以是数值、区间、序数或定性说法（如「明显偏高」）。没有数不要硬造假精度。
+- What to look at
+- How to judge (qualitative summary)
+- **Observables** (required at Build; primary Fit edits)
+- **Thresholds** (required at Build; may start coarse or qualitative; primary Fit edits)
+- Allowed actions
+- Next decision point per action, or end
 
-举个例子。有人要把「出门要不要带伞」写成技能。
+Thresholds may be numeric, ranges, ordinal, or qualitative (e.g. "clearly elevated"). Do not invent false precision.
 
-查今天下午的降雨概率，只是查一份资料，还不是决策点。概率大约四成，人要在外面待三个小时，包已经很满，这才要选：看降雨概率、在外面待多久、包还带不带得动。可以带伞，也可以不带。用户后来要加「路过商店再买一把」，再把这一条补进图里。
+Example: "should I bring an umbrella?"
 
-### 怎么保存
+Fetching this afternoon's rain probability is just a lookup—not yet a decision point. With ~40% chance, three hours outdoors, and a full bag, you choose: rain chance, time outside, bag space → bring or leave. If the user later adds "buy one if you pass a store", add that branch to the graph.
 
-决策点图写进新技能的目录，文件是 `references/decision-graph.md`。你正在读的这份说明旁边没有这个文件。新技能的 `SKILL.md` 里要写明什么时候去读它。
+### Where to save it
 
-一个决策点用一节二级标题，标题就是它的名字。文件开头写从哪个决策点进入。
+Write the graph to `references/decision-graph.md` in the new skill directory. This CraftSense folder has no such file. The new skill's `SKILL.md` must say when to read the graph. Default domain skill language is **English**; use Chinese (or another language) only when the user asks.
 
-```markdown
-# 决策点图
-
-从「带不带伞」进入。
-
-## 带不带伞
-
-- 看什么：天气预报、行程时长、包的空间
-- 按什么判：淋湿代价对比携带代价
-- 观测指标：降雨概率；预计在外小时数；包是否明显偏满
-- 阈值：降雨概率 ≥ 40%；在外 ≥ 2 小时；包满时降雨阈值上调约 10 个百分点
-- 带伞 → 结束
-- 不带 → 结束
-```
-
-用户后来加上「路过商店再买一把」，就在这一节下面加一行「买一把 → 结束」。
-
-图和正文对不上时，改错的那一份。用户改了判断标准，先改决策点图，再改技能正文。拟合改的是观测指标与阈值时，同样先改决策点图，再同步技能正文里的判断说明与例子。
-
-## 判断交给 subagent
-
-新技能里要写上这一条。到了决策点，如果当前环境能另开一个 subagent，就让它来做这次判断。它看着该看的材料，在允许的做法里选一个，并写明理由。主循环后面只保留这个结果，材料和推敲过程留在 subagent 那边。
-
-当前环境不能另开 subagent 时，判断就在主循环里做，不必再摘要一遍。
-
-还是带伞的例子。subagent 看过降雨概率、在外面要待多久、包里还空不空，返回一句：「带伞。淋湿比多拿一把伞更麻烦。」主循环往后只拿着这一句继续。
-
-## 写技能
-
-按上面谈好的来写。开头的 description 决定以后会不会被用上，所以要写清两件事：它做什么，以及什么情况下要用。人常常忘了主动去找技能。与其只写「帮人决定出门带什么」，不如写成：「帮人决定出门带什么。用户提到要出门、天气、要不要带伞、包里还塞不塞得下，即使没说『技能』，也使用它。」什么时候用，放在 description 里，不要散落在正文。
-
-正文用祈使句，直接告诉模型做什么。与其堆一串「永远」「绝不」，不如说明原因。模型知道原因，才知道什么时候可以变通。你发现自己在写全大写的禁止，先停一下，把那条改成原因。
-
-输出要长成固定样子时，直接给出模板，让模型照着填：
+One `##` section per decision point (title = name). State the entry point at the top of the file.
 
 ```markdown
-## 报告
-# 标题
-## 结论
-## 依据
-## 下一步
+# Decision-point graph
+
+Enter at "Bring an umbrella?".
+
+## Bring an umbrella?
+
+- Look at: weather forecast, time outdoors, bag space
+- Judge by: cost of getting wet vs cost of carrying an umbrella
+- Observables: rain probability; expected hours outdoors; whether the bag is clearly full
+- Thresholds: rain probability ≥ 40%; outdoors ≥ 2 hours; if bag full, raise rain threshold by ~10 percentage points
+- Bring umbrella → end
+- Leave it → end
 ```
 
-例子比抽象规则好懂：
+If the user adds "buy one at a store", add a branch line under that section.
+
+When graph and body disagree, fix the wrong one. If judgment criteria change, update the graph first, then the skill body. The same order applies when Fit changes observables/thresholds.
+
+## Hand judgment to a subagent
+
+Require this in the new skill: at a decision point, if the environment can spawn a subagent, let it judge. It sees the materials, picks an allowed action, and states a reason. The main loop keeps only that conclusion; materials and deliberation stay with the subagent.
+
+If no subagent is available, judge in the main loop—do not re-summarize for its own sake.
+
+Umbrella example: the subagent returns "Bring the umbrella. Getting wet is worse than carrying one." The main loop continues with only that sentence.
+
+## Writing the skill
+
+Write what you agreed. Frontmatter `description` controls discovery—state what it does and when to use it. Prefer trigger-rich wording over a bare purpose line. Put when-to-use in `description`, not scattered in the body.
+
+Use imperatives. Prefer reasons over ALL-CAPS bans; knowing why enables judgment.
+
+When output must follow a shape, give a fill-in template. Prefer concrete examples over abstract rules.
+
+You and the user iterate on a few examples for speed. A skill that only works on those examples is useless. If one case keeps failing, try another framing—do not add a one-off ban for that single example.
+
+Keep the body short. Long detail goes in `references/` with explicit when-to-read pointers. Do not leave unread files. Paths mentioned in the body must exist. For several related situations, the body only says how to choose; each situation gets its own file.
+
+Only include behavior the user asked for. After drafting, cut useless sentences.
+
+## Trial runs
+
+After a draft, propose two or three realistic utterances; run them after the user agrees.
+
+Prefer paired runs with/without the skill (or vs the previous version). If you cannot spawn a parallel run, walk the prompts yourself and show issues and outputs—then lean harder on the user's critique.
+
+Ask for feedback on concrete outputs, not "is it fine?". Silence on a case means accept it. Specific criticism → fix the general problem behind it next round.
+
+## Fit
+
+Fit is separately triggered. Use it when the user has an existing decision-point skill and data to calibrate judgment. Fit edits **only** observables and thresholds in the graph, then syncs that domain `SKILL.md`. **Do not** change allowed actions or hops. Topology changes → return to Build or "How to revise".
+
+Fit does not replace trial runs. Trials remain human acceptance of feel; Fit calibrates indicators/thresholds toward standards implied by materials when data exists.
+
+### Preconditions
+
+- A usable `references/decision-graph.md` in the domain skill.
+- User-provided data (any files or pasted cases). No fixed schema: align to expected outcomes when present; otherwise check narrative/reason coherence.
+- Stop criteria confirmed by the user (below). Do not start multi-round threshold edits before that.
+
+### Legacy graphs missing observables or thresholds
+
+First round is **backfill only**: infer both fields from "look at / judge by" and materials; write them into the graph and sync the body; do not multi-round Fit in that round. Then ask whether to start Fit—or proceed if data and stop criteria are already ready.
+
+### Stop criteria (before iterating)
+
+1. Extract success bars, acceptance language, and suggested indicators/thresholds from user materials (blog / tutorial / paper / in-skill sources).
+2. If unclear → host agent web-searches domain norms; propose checkable stop statements (not vague "as good as possible").
+3. Show sources (material vs search) and draft stop criteria; user edits and confirms.
+4. If stop criteria conflict with data during Fit → pause and ask; do not silently replace the ruler.
+
+No universal numeric KPI. Operable examples (wording is domain/user-specific): "all labeled cases are coherent under current thresholds"; "no major contradictions on unlabeled cases and one round with no material change".
+
+### Iteration (hands-off after stop criteria confirmed)
+
+1. Load: graph, domain `SKILL.md`, user data, confirmed stop criteria, existing `references/fit-log.md` if any.
+2. Case-wise self-check: apply current observables + thresholds at relevant decision points; record chosen branch, coherence vs case, which indicator/threshold blocked alignment.
+3. Propose: edits only to observables / thresholds (add/remove indicators, tighten/loosen thresholds, refine qualitative wording). Forbidden: allowed actions or hops. No one-off thresholds for a single case—generalize.
+4. Write: update `references/decision-graph.md` → sync judgment text and example numbers/phrasing in domain `SKILL.md` → append a round to `references/fit-log.md` (create if missing).
+5. Stop when confirmed stop criteria are met, or one full round yields no material improvement. Hand final graph, sync highlights, and fit-log summary to the user for acceptance.
+
+### Fit log format
+
+Path: `references/fit-log.md` under the domain skill.
 
 ```markdown
-## 判断怎么写
-输入：下午降雨概率四成，要在外面走三个小时，包已经很满。
-输出：还是带伞。淋湿比多拿一把伞更麻烦。
+# Fit log
+
+## Meta
+- Start time / related materials
+- User-confirmed stop criteria: …
+- Data summary: what the user provided (paths/shape), whether gold labels exist (describe; no forced schema)
+
+## Round N
+- Self-check summary: pass / doubtful / conflict (counts or list)
+- Changes: observables…; thresholds…
+- Cases used: … (ids or short excerpts)
+- Synced: decision-graph.md; where in SKILL.md
+- Continue?: stop criteria unmet / met / no material improvement → stop
 ```
 
-技能以后会碰到没见过的说法。你和用户来回改的只是少数例子，因为这样快。技能如果只在这几个例子上成立，就没用了。一个问题反复改不好，就换一种说法，或者换一种做法，不要为了堵住这一个例子再加一条禁令。
+### Fit anti-patterns
 
-正文保持短。长的细节放进新技能的 `references/`，并在 `SKILL.md` 里写明什么时候去读。没有被点到的文件不要留。正文里写到的路径，必须是你刚写出来的文件。一种技能要应付几种相近的情况时，正文只写怎么选，每种情况单独一个文件，用到哪份读哪份。
+- Not enough data to support any threshold change → say what is missing; leave the graph alone.
+- Real issue is missing branches or wrong hops → do not fix topology inside Fit; suggest Build / How to revise.
+- Do not use Fit as a substitute for discussing feel issues in trial runs.
 
-技能里只放用户要的行为。他要的是出门带什么，就不要顺便写成会把行程发出去的东西。
+## How to revise
 
-草稿写完后，自己再读一遍，把没有用处的句子删掉。
+1. Generalize from concrete feedback. Do not add a restriction that only patches one example.
+2. Shorten the skill. Watch the run, not only the final answer. Delete lines that cause wasted work, then re-trial.
+3. Write the "why" in. User notes may be short or heated—clarify intent, then encode it.
+4. If the same script is rewritten every trial, move it to `scripts/` and call it.
+5. User has data and the issue is mainly bad criteria/thresholds → switch to **Fit**; do not only tweak prose while leaving old thresholds on the graph.
+6. If Fit reveals missing branches or wrong hops → stop Fit; return here or rebuild the graph. Fit must not change topology.
 
-## 试跑
+Re-trial after edits. Stop when the user is satisfied, feedback is empty, or further edits stop helping.
 
-草稿之后，写两三句真人会说的话，拿给用户看：「我想用这几句试试，要不要改，或者再加。」他点头后再跑。
+## Make it easier to trigger
 
-能同时跑多份就一起跑：一份带着这个技能，一份不带，这样才看得出技能改变了什么。改的是已有技能时，用改之前的那一版做对照。没有办法另开一份运行时，就自己按技能把测试句做一遍，把问题和结果摆给用户，问他要不要改。这种自测没那么严，因为写的人和跑的人是同一个，所以更要听用户的意见。
+Skills are selected via `description`. After Build or revise, offer a trigger check.
 
-请他针对具体结果说话，不要只问「还行不行」。他没评论的那条，就当成可以。他说得很具体的那条，下一轮改的是它背后的普遍问题。
+Prepare ~20 utterances: half should trigger, half should not. Make them sound human—filenames, context, typos. Avoid empty prompts like "format the data".
 
-## 拟合
+Should-trigger lines cover varied phrasings, including cases that never name the skill. Should-not lines are near-misses (similar words, different task). "What's for lunch?" is too easy a negative for the umbrella skill; "does this jacket look good?" is closer.
 
-拟合（Fit）与构建分开触发。用户给了已有决策点技能，并要按数据校准判断时使用。拟合**只改**决策点图里的「观测指标」与「阈值」，并同步该领域技能的 `SKILL.md`；**不要**改允许做法与跳转。需要改分支或拓扑时，回到构建或「怎么改」。
+Show the set to the user for edits, then update `description` from failures. Simple one-step asks often never load a skill—test prompts should be substantial enough to warrant one.
 
-拟合不替代试跑。试跑仍做人感验收；拟合专注有数据时把指标和阈值校准到材料所暗示的标准。
-
-### 前提
-
-- 领域技能目录里已有可用的 `references/decision-graph.md`。
-- 用户提供了数据（任意文件或粘贴）。不要求固定格式：有期望结果就对齐结果；没有就看叙述/理由是否自洽。
-- 停准已由用户确认（见下）。未确认停准前，不要开始多轮改阈值。
-
-### 旧图缺少观测指标或阈值时
-
-第一轮**只做补齐**：从「看什么 / 按什么判」和已有材料推断两节，写入决策点图并同步技能正文；这一轮不要做多轮拟合。补齐后问用户是否开始拟合；若数据与停准都已就绪，可以直接进入拟合轮。
-
-### 停准（开跑前）
-
-1. 从用户材料（博客 / 教程 / 论文 / 技能内引用的原材料）提取成功标准、验收说法、建议指标或阈值。
-2. 材料里没有清晰停准：由宿主上网检索同领域惯例，整理成可检验的停准候选（不要「尽量好」这种空话）。
-3. 展示来源（材料原文对比检索）与拟采用停准，请用户改、删、定稿。
-4. 拟合过程中若停准与数据明显冲突：暂停询问；不要擅自换尺子继续跑。
-
-不规定统一的量化停准。可操作例子（措辞按领域由用户定）：「有对错标记的案例在当前阈值下全部说得通」；「无金标案例无重大自相矛盾，且连续一轮无实质改动」。
-
-### 迭代（停准确认后放手跑）
-
-1. 读入：决策点图、领域 `SKILL.md`、用户数据、已确认停准、既有 `references/fit-log.md`（若有）。
-2. 对照自检：对每条可用案例，用当前指标与阈值走相关决策点；记下所选分支、是否与案例一致或说得通、卡在哪个指标或阈值。
-3. 提案：只改观测指标 / 阈值（增删指标、收紧或放宽阈值、改定性说法）。禁止改允许做法与跳转。不要为单条案例加一次性特例阈值，要推广成一般调整。
-4. 落盘：先改 `references/decision-graph.md`，再同步领域 `SKILL.md` 里对应判断说明与例子中的数字/说法，再向 `references/fit-log.md` 追加一轮（没有该文件就创建）。
-5. 停止：达到用户确认的停准，或一整轮无实质改善 / 无实质改动。把最终图、同步要点、拟合日志摘要交给用户终验。
-
-### 拟合日志怎么写
-
-路径：领域技能目录下 `references/fit-log.md`。结构参照：
-
-```markdown
-# 拟合日志
-
-## 元信息
-- 开始时间 / 关联材料
-- 用户确认的停准：…
-- 数据概要：用户给了什么（路径/形态），有无金标（描述即可）
-
-## 第 N 轮
-- 自检摘要：通过/存疑/冲突（计数或列举）
-- 改动：观测指标…；阈值…
-- 依据案例：…（标识或短摘录）
-- 同步：decision-graph.md；SKILL.md 何处
-- 是否继续：未达停准 / 已达停准 / 无实质改善故停
-```
-
-### 拟合时的反模式
-
-- 数据不足以支撑任何阈值改动：说明缺什么，保留原图，不硬改。
-- 问题其实是缺分支或跳转错了：不要在拟合里改拓扑；建议用户走构建或怎么改。
-- 不要用拟合代替「试跑」里对人感问题的讨论。
-
-## 怎么改
-
-1. 从具体意见里抽出普遍做法。不要为了一个例子，加一条只对这个例子有用的限制。
-2. 把技能写短。看运行过程，不只看最终结果。技能如果让模型花很多时间做没用的事，就删掉导致这件事的那几句，再试。
-3. 把「为什么」写进去。用户的话可能很短，甚至带着火气。先弄清他实际要什么，再写进技能。
-4. 几次试跑都在重复写同一段脚本，就把这段放进 `scripts/`，以后直接用。
-5. 用户给了数据、问题主要是「判据/阈值不准」：转入**拟合**，不要在怎么改里只改一两句散文却留下图上的旧阈值。
-6. 拟合过程中若发现缺分支或跳转错误：停拟合，回到本节或重新构建决策点图；拟合不得改拓扑。
-
-改完再跑一轮。用户说可以，意见都空了，或者再改也没有实质进步，就停。
-
-## 让它更容易被用上
-
-技能靠 description 被选中。做完或改完之后，可以提议检查一下：该用的时候会不会用上。
-
-准备大约 20 句。一半应该用上这个技能，一半不该用。句子要像真人打出来的，带文件名、背景、口语，甚至错字。「格式化一下数据」这种空话不要用。
-
-该用的句子要覆盖不同说法，包括用户没点名这个技能、但显然需要它的情况。不该用的句子要靠得近：词很像，实际上该做别的事。「今天午饭吃什么」拿来当「出门要不要带伞」的反例太容易，测不出什么。近一点的反例是「帮我看看这件外套好不好看」：都跟出门有关，但并不是在决定带不带伞。
-
-把这些句子给用户看，让他改、增删、调换该不该触发。他认可之后，再按没通过的句子改 description。助手往往只在觉得自己不太会处理时才去翻技能。太简单的一句，比如「读一下这个文件」，description 写得再准也不会被用上。测试句要复杂到值得翻技能。
-
-改完把前后两段 description，以及你为什么这样改，一起给用户看。
+Show before/after `description` and why you changed it.
