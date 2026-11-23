@@ -30,3 +30,8 @@ git commit -m "从 dev 同步 craft-sense 与 readme"
 ## 使用
 
 将 `craft-sense` 作为技能目录交给支持 Agent Skills 的宿主；触发语与规程见 `craft-sense/SKILL.md` 开头的 `description` 与正文。
+
+## 开发文档（本分支）
+
+- 设计：`docs/superpowers/specs/2026-11-17-build-fit-design.md`
+- 实现计划：`docs/superpowers/plans/2026-11-23-build-fit.md`
