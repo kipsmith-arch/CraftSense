@@ -1,37 +1,42 @@
-# CraftSense
+﻿# CraftSense
 
-把领域流程里的**判断结构**写成可复用技能：先整理决策点图，再写出 `SKILL.md`。得到的是「手感」，不只是步骤说明书。
+Turn judgment structure in a domain workflow into a reusable skill: draft a decision-point graph, then write `SKILL.md`. You get *feel*, not just a step-by-step manual.
 
-## 仓库内容
+把领域流程里的**判断结构**写成可复用技能：先整理决策点图，再写出 `SKILL.md`。得到的是「手感」，不只是说明书。
 
-| 路径 | 说明 |
-|------|------|
-| `craft-sense/SKILL.md` | CraftSense 技能正文（主交付） |
-| `readme.md` | 本说明 |
-| `docs/` | 设计稿与实现计划等（在 `dev` 跟踪；`main` 忽略） |
-| `figures/` | 设计总览图脚本与导出（默认不入库） |
+## Contents
 
-## 分支
+| Path | Notes |
+|------|--------|
+| `craft-sense/SKILL.md` | **Canonical** English skill (what hosts load) |
+| `craft-sense/SKILL.zh.md` | Chinese companion — keep in sync with the English file |
+| `readme.md` | This note |
+| `docs/` | Specs/plans (tracked on `dev`; ignored on `main`) |
+| `figures/` | Overview figure script/PNG (mostly local; overview assets tracked on `dev`) |
 
-- **`main`**：只保留对外技能与本说明（`craft-sense/`、`readme.md`）。
-- **`dev`**：设计、计划与技能迭代的完整历史。
+## Branches
 
-## 从 `dev` 同步到 `main`
+- **`main`**: public skill + this readme (`craft-sense/`, `readme.md`).
+- **`dev`**: full history for design, plans, and skill iteration.
 
-不要整支 `merge`。只同步技能与说明：
+## Sync `dev` → `main`
+
+Do **not** full-merge. Sync skill + readme only:
 
 ```powershell
 git checkout main
 git checkout dev -- craft-sense/ readme.md
 git status
-git commit -m "从 dev 同步 craft-sense 与 readme"
+git commit --trailer "Co-authored-by: Cursor <cursoragent@cursor.com>" -m "Sync craft-sense and readme from dev"
 ```
 
-## 使用
+## Usage
 
-将 `craft-sense` 作为技能目录交给支持 Agent Skills 的宿主；触发语与规程见 `craft-sense/SKILL.md` 开头的 `description` 与正文。
+Point your Agent Skills host at the `craft-sense` directory. Discovery uses English `SKILL.md` frontmatter `description`. Prefer Chinese `SKILL.zh.md` when collaborating in Chinese; change procedure in **both** files.
 
-## 相关文档（见 `dev`）
+领域技能默认用英文写；用户明确要求中文时再写中文。
 
-- 设计：`docs/superpowers/specs/2026-11-17-build-fit-design.md`
-- 实现计划：`docs/superpowers/plans/2026-11-23-build-fit.md`
+## Docs (on `dev`)
+
+- Design: `docs/superpowers/specs/2026-11-17-build-fit-design.md`
+- Plan: `docs/superpowers/plans/2026-11-23-build-fit.md`
