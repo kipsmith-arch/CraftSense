@@ -1,0 +1,11 @@
+# main：只跟踪技能与说明；开发文档/图留在工作区或 dev
+docs/
+figures/
+
+# 常见噪音
+__pycache__/
+*.py[cod]
+.DS_Store
+Thumbs.db
+*.tmp
+.cursor/
