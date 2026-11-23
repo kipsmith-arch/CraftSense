@@ -1,5 +1,7 @@
-# dev：跟踪设计/计划文档；图由脚本生成，默认不入库
+# dev：跟踪设计/计划文档；图默认不入库，例外：总览脚本与成品图
 figures/*
+!figures/draw_design_overview.py
+!figures/craftsense-design-overview.png
 
 # 常见噪音
 __pycache__/
