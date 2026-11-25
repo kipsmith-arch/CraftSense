@@ -38,5 +38,5 @@ Point your Agent Skills host at the `craft-sense` directory. Discovery uses Engl
 
 ## Docs (on `dev`)
 
-- Design: `docs/superpowers/specs/2026-11-17-build-fit-design.md`
-- Plan: `docs/superpowers/plans/2026-11-23-build-fit.md`
+- Design: `docs/specs/2026-11-17-build-fit-design.md`
+- Plan: `docs/plans/2026-11-23-build-fit.md`
