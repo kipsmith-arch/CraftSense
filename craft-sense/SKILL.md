@@ -150,12 +150,32 @@ First round is **backfill only**: infer both fields from "look at / judge by" an
 
 No universal numeric KPI. Operable examples (wording is domain/user-specific): "all labeled cases are coherent under current thresholds"; "no major contradictions on unlabeled cases and one round with no material change".
 
+### Fit method (how to change observables and thresholds)
+
+This is a **procedural** calibration method—not least squares, Bayesian optimization, or another numeric solver. The agent proposes edits from case-wise self-check under the rules below.
+
+**Priority (try earlier steps before later ones):**
+
+1. **Thresholds first** — tighten / loosen / refine qualitative wording on the *current* observables.
+2. **Redefine observables** — split a coarse indicator or merge redundant ones so thresholds have a clear place to hang.
+3. **Add observables** — when cases keep depending on something the graph never lists.
+4. **Replace observables last** — only when self-check shows the old indicator cannot explain the cases and another quantity can, across multiple cases. Log what was removed, what was added, and which cases justified it.
+
+**Round budget:** Each Fit round makes **one primary change class** (either thresholds *or* the observable set—not both as a grab bag). Record the class and rationale in the fit log.
+
+**Allowed vs forbidden:**
+
+- Allowed: add / remove / split / merge / replace observables; adjust thresholds (numeric, range, ordinal, or qualitative).
+- Forbidden: edit allowed actions or hops; one-off thresholds or indicators that only patch a single case; inventing indicators unsupported by materials *and* data.
+
+**When inferring unpublished priors** (materials omit what the cases imply): mark new or replaced observables/thresholds as **“not in materials / inferred from data”** in the fit log so the user can review them as candidate tacit knowledge. Still do not change candidate actions inside Fit—suggest Build / How to revise if the option set is wrong.
+
 ### Iteration (hands-off after stop criteria confirmed)
 
 1. Load: graph, domain `SKILL.md`, user data, confirmed stop criteria, existing `references/fit-log.md` if any.
 2. Case-wise self-check: apply current observables + thresholds at relevant decision points; record chosen branch, coherence vs case, which indicator/threshold blocked alignment.
-3. Propose: edits only to observables / thresholds (add/remove indicators, tighten/loosen thresholds, refine qualitative wording). Forbidden: allowed actions or hops. No one-off thresholds for a single case—generalize.
-4. Write: update `references/decision-graph.md` → sync judgment text and example numbers/phrasing in domain `SKILL.md` → append a round to `references/fit-log.md` (create if missing).
+3. Propose: follow **Fit method** above; edits only to observables / thresholds. Forbidden: allowed actions or hops.
+4. Write: update `references/decision-graph.md` → sync judgment text and example numbers/phrasing in domain `SKILL.md` → append a round to `references/fit-log.md` (create if missing). Include change class (thresholds vs observables) and any “inferred from data” marks.
 5. Stop when confirmed stop criteria are met, or one full round yields no material improvement. Hand final graph, sync highlights, and fit-log summary to the user for acceptance.
 
 ### Fit log format
