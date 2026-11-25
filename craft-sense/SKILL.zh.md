@@ -180,7 +180,11 @@ Enter at "Bring an umbrella?".
 
 ### 拟合日志怎么写
 
-路径：领域技能目录下 `references/fit-log.md`。结构参照英文 `SKILL.md` 中的 Fit log 模板（字段同构即可）。
+路径：领域技能目录下 `references/fit-log.md`。与英文 `SKILL.md` 中 Fit log 模板同构，每轮须含：
+
+- 改动类别：阈值 | 观测指标集合（每轮仅一类）
+- 自检摘要；改动内容；依据案例；同步位置；是否继续
+- 材料未写 / 由数据推断：…（若无则写「无」）
 
 ### 拟合时的反模式
 

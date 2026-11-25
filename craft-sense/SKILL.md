@@ -191,8 +191,10 @@ Path: `references/fit-log.md` under the domain skill.
 - Data summary: what the user provided (paths/shape), whether gold labels exist (describe; no forced schema)
 
 ## Round N
+- Change class: thresholds | observable set (one class per round)
 - Self-check summary: pass / doubtful / conflict (counts or list)
 - Changes: observables…; thresholds…
+- Not in materials / inferred from data: … (or "none")
 - Cases used: … (ids or short excerpts)
 - Synced: decision-graph.md; where in SKILL.md
 - Continue?: stop criteria unmet / met / no material improvement → stop
