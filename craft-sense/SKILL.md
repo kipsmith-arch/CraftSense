@@ -7,13 +7,11 @@ description: >
   existing skill, find where human judgment is required, or tune thresholds
   with examples. Also use for phrases like "make me a skill", "lock in this
   workflow", "fit this with my data", "tune the decision thresholds",
-  "this skill feels off—fix it", or the Chinese equivalents
+  "this skill feels off—fix it",
   「做个技能」「拟合一下」「调阈值」.
 ---
 
 # Decision-point skills
-
-This English file is a complete, standalone procedure—do not require the Chinese edition to operate. A full Chinese edition lives at `SKILL.zh.md` (same structure); keep both in sync when changing procedure. Hosts often load `SKILL.md` by default.
 
 CraftSense does two separately triggerable jobs: **Build** and **Fit**.
 
