@@ -13,14 +13,14 @@ description: >
 
 # Decision-point skills
 
-> Chinese companion (same structure): `SKILL.zh.md`. **This English file is canonical** for hosts that load `SKILL.md`. Keep both in sync when changing procedure.
+This English file is a complete, standalone procedure—do not require the Chinese edition to operate. A full Chinese edition lives at `SKILL.zh.md` (same structure); keep both in sync when changing procedure. Hosts often load `SKILL.md` by default.
 
 CraftSense does two separately triggerable jobs: **Build** and **Fit**.
 
 - **Build:** From the user's workflow or materials (blog, tutorial, paper), author a new domain skill in a new directory with `SKILL.md` and any files the body will read. Draft a decision-point graph first; every decision point must include **observables** and **thresholds**.
 - **Fit:** On an **existing** decision-point skill, use user-provided data (no fixed schema) to calibrate only **observables** and **thresholds**, sync the skill body, and append a fit log. Do not change allowed actions or hops.
 
-Do not edit this CraftSense instruction file (or `SKILL.zh.md`) unless the user is maintaining CraftSense itself.
+Do not edit this CraftSense instruction file unless the user is maintaining CraftSense itself.
 
 Pick up wherever the user already is:
 

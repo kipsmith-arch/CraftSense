@@ -8,8 +8,8 @@ Turn judgment structure in a domain workflow into a reusable skill: draft a deci
 
 | Path | Notes |
 |------|--------|
-| `craft-sense/SKILL.md` | **Canonical** English skill (what hosts load) |
-| `craft-sense/SKILL.zh.md` | Chinese companion — keep in sync with the English file |
+| `craft-sense/SKILL.md` | Full English skill (hosts often load this filename) |
+| `craft-sense/SKILL.zh.md` | Full Chinese skill — standalone; keep in sync with English |
 | `readme.md` | This note |
 | `docs/` | Specs/plans (tracked on `dev`; ignored on `main`) |
 | `figures/` | Overview figure script/PNG (mostly local; overview assets tracked on `dev`) |
@@ -32,9 +32,9 @@ git commit --trailer "Co-authored-by: Cursor <cursoragent@cursor.com>" -m "Sync 
 
 ## Usage
 
-Point your Agent Skills host at the `craft-sense` directory. Discovery uses English `SKILL.md` frontmatter `description`. Prefer Chinese `SKILL.zh.md` when collaborating in Chinese; change procedure in **both** files.
+Point your Agent Skills host at the `craft-sense` directory. Use either `SKILL.md` (English) or `SKILL.zh.md` (Chinese)—each is complete on its own. Change procedure in **both** when editing.
 
-领域技能默认用英文写；用户明确要求中文时再写中文。
+Using the English skill: domain skills default to English. Using the Chinese skill: domain skills default to Chinese. Follow the user's language request if they override.
 
 ## Docs (on `dev`)
 
