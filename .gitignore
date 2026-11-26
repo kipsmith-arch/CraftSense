@@ -3,6 +3,11 @@ figures/*
 !figures/draw_design_overview.py
 !figures/craftsense-design-overview.png
 
+# datasets: keep catalog + verified small demos; ignore raw mirrors / large pulls
+datasets/raw/
+datasets/**/*.tar.gz
+datasets/**/*_test.*
+
 # 常见噪音
 __pycache__/
 *.py[cod]

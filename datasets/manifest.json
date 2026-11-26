@@ -1,0 +1,137 @@
+{
+  "generated_at": "2026-11-26T02:51:48Z",
+  "scanpy_version": "1.12.3",
+  "anndata_version": "0.13.2",
+  "n_passed": 3,
+  "n_failed_or_pending": 2,
+  "note": "Full CDN pulls for pbmc3k timed out in this environment; pbmc68k_reduced was ingested offline from scanpy package and verified.",
+  "datasets": [
+    {
+      "id": "pbmc68k_reduced",
+      "title": "10x PBMC 68k reduced (scanpy packaged demo)",
+      "acquisition": "copied from installed scanpy package (offline); originally 10x Genomics PBMC 68k demo reduced by scanpy authors",
+      "source": {
+        "provider": "scanpy==1.12.3 package data file 10x_pbmc68k_reduced.h5ad",
+        "upstream_10x": "https://www.10xgenomics.com/datasets/fresh-68-k-pbm-cs-donor-a-1-standard-1-1-0",
+        "scanpy_docs": "https://scanpy.readthedocs.io/en/stable/generated/scanpy.datasets.pbmc68k_reduced.html",
+        "network_download": "not required for this file (shipped with scanpy)"
+      },
+      "license_note": "Public 10x-derived educational demo redistributed with scanpy; follow 10x Genomics dataset terms.",
+      "tasks_supported": [
+        "CraftSense line A (QC): observables n_counts / n_genes / percent_mito already present",
+        "CraftSense line B (annotation): bulk_labels + louvain as labels/weak labels",
+        "marker inspection via uns['rank_genes_groups'] if present",
+        "embedding inspection (X_umap / X_pca)"
+      ],
+      "downloaded_at": "2026-11-26T02:51:48Z",
+      "bytes": 1911295,
+      "raw_path": "raw/pbmc68k_reduced.h5ad",
+      "verification": {
+        "ok": true,
+        "errors": [],
+        "summary": {
+          "n_obs": 700,
+          "n_vars": 765,
+          "nnz": 535433,
+          "obs_columns": [
+            "bulk_labels",
+            "n_genes",
+            "percent_mito",
+            "n_counts",
+            "S_score",
+            "G2M_score",
+            "phase",
+            "louvain"
+          ],
+          "obsm_keys": [
+            "X_pca",
+            "X_umap"
+          ]
+        },
+        "label_counts": {
+          "Dendritic": 240,
+          "CD14+ Monocyte": 129,
+          "CD19+ B": 95,
+          "CD4+/CD25 T Reg": 68,
+          "CD8+ Cytotoxic T": 54,
+          "CD8+/CD45RA+ Naive Cytotoxic": 43,
+          "CD56+ NK": 31,
+          "CD4+/CD45RO+ Memory": 19,
+          "CD34+": 13,
+          "CD4+/CD45RA+/CD25- Naive T": 8
+        },
+        "qc_ranges": {
+          "percent_mito_min": 0.004841713234782219,
+          "percent_mito_median": 0.016706379130482674,
+          "percent_mito_max": 0.040042150765657425,
+          "n_counts_median": 3333.5,
+          "n_genes_median": 1129.5
+        }
+      },
+      "verified_path": "verified/pbmc68k_reduced.h5ad"
+    },
+    {
+      "id": "pbmc68k_qc_fit_cases",
+      "title": "QC Fit case table derived from pbmc68k_reduced",
+      "path": "fit_cases/pbmc68k_qc_fit_cases.csv",
+      "n_cases": 15,
+      "tasks_supported": [
+        "CraftSense Fit line A case-wise self-check"
+      ],
+      "verification": {
+        "ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "pbmc68k_annotation_fit_cases",
+      "title": "Annotation Fit case table (one cell per bulk_labels class)",
+      "path": "fit_cases/pbmc68k_annotation_fit_cases.csv",
+      "n_cases": 10,
+      "tasks_supported": [
+        "CraftSense Fit line B with gold bulk_labels"
+      ],
+      "verification": {
+        "ok": true,
+        "errors": []
+      }
+    },
+    {
+      "id": "pbmc3k_raw",
+      "title": "10x PBMC 3k raw (pending network)",
+      "status": "pending_download",
+      "source": {
+        "preferred_url": "https://exampledata.scverse.org/scanpy/pbmc3k_raw.h5ad",
+        "upstream_10x_tar": "https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz",
+        "upstream_page": "https://www.10xgenomics.com/datasets/3-k-pbm-cs-from-a-healthy-donor-1-standard-1-1-0"
+      },
+      "tasks_supported": [
+        "CraftSense line A QC from raw counts",
+        "full preprocessing tutorials"
+      ],
+      "verification": {
+        "ok": false,
+        "errors": [
+          "CDN download stalled on this machine (~KB/s then timeout). Re-run datasets/download_and_verify.py or curl when network allows."
+        ]
+      }
+    },
+    {
+      "id": "pbmc3k_processed",
+      "title": "10x PBMC 3k processed (pending network)",
+      "status": "pending_download",
+      "source": {
+        "preferred_url": "https://exampledata.scverse.org/scanpy/pbmc3k.h5ad"
+      },
+      "tasks_supported": [
+        "small-scale annotation / clustering demos"
+      ],
+      "verification": {
+        "ok": false,
+        "errors": [
+          "Same network limitation as pbmc3k_raw."
+        ]
+      }
+    }
+  ]
+}
