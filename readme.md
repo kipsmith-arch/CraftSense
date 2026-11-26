@@ -8,16 +8,17 @@ Turn judgment structure in a domain workflow into a reusable skill: draft a deci
 
 | Path | Notes |
 |------|--------|
-| `craft-sense/SKILL.md` | English skill body |
-| `craft-sense/SKILL.zh.md` | Chinese skill body |
-| `readme.md` | This note |
-| `docs/` | Specs/plans (tracked on `dev`; ignored on `main`) |
-| `figures/` | Overview figure script/PNG (mostly local; overview assets tracked on `dev`) |
+| `craft-sense/` | 可发布技能正文（英 / 中） |
+| `datasets/` | 测评输入：数据与 calib/holdout 案例（数据不入库） |
+| `experiments/` | 测评输出：每任务固定三份技能 + 多次运行结果 |
+| `docs/` | 规格、计划、示例夹具（`dev`） |
+| `figures/` | 设计总览图 |
+| `readme.md` | 本说明 |
 
 ## Branches
 
 - **`main`**: public skill + this readme (`craft-sense/`, `readme.md`).
-- **`dev`**: full history for design, plans, and skill iteration.
+- **`dev`**: full history for design, plans, datasets catalog, experiments skeleton.
 
 ## Sync `dev` → `main`
 
@@ -27,16 +28,17 @@ Do **not** full-merge. Sync skill + readme only:
 git checkout main
 git checkout dev -- craft-sense/ readme.md
 git status
-git commit --trailer "Co-authored-by: Cursor <cursoragent@cursor.com>" -m "Sync craft-sense and readme from dev"
+git commit -m "Sync craft-sense and readme from dev"
 ```
 
 ## Usage
 
 Point your Agent Skills host at the `craft-sense` directory and load the skill body that matches the working language (`SKILL.md` or `SKILL.zh.md`).
 
-## Docs (on `dev`)
+## Docs & trials (on `dev`)
 
-- Design: `docs/specs/2026-11-17-build-fit-design.md`
+- Directory layout: `docs/specs/2026-11-26-directory-layout-design.md`
+- Build+Fit design: `docs/specs/2026-11-17-build-fit-design.md`
 - Plan: `docs/plans/2026-11-23-build-fit.md`
-- Trial resources (QC + annotation): `docs/resources/build-fit-trial-resources.md`
-- Local verified datasets: `datasets/` (`README.md`, `manifest.json`)
+- Data + build materials: `datasets/README.md`
+- Experiments: `experiments/README.md`

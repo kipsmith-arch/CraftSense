@@ -3,9 +3,11 @@ figures/*
 !figures/draw_design_overview.py
 !figures/craftsense-design-overview.png
 
-# datasets: 只跟踪目录说明与脚本；原始/核查/案例数据一律不入库
+# datasets: 只跟踪说明与脚本；矩阵与案例表不入库
 datasets/raw/
 datasets/verified/
+datasets/splits/
+datasets/cases/
 datasets/fit_cases/
 datasets/**/*.h5ad
 datasets/**/*.h5
@@ -15,6 +17,10 @@ datasets/**/*.mtx
 datasets/**/*.tar.gz
 datasets/**/*.zip
 datasets/**/*_test.*
+
+# experiments: 跟踪骨架与 Markdown；Agent 工作副本与大产物不入库
+experiments/.agents/
+# （当前 skills/results 以 md 占位为主）
 
 # 常见噪音
 __pycache__/
