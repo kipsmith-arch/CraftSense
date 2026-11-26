@@ -1,7 +1,8 @@
 # Datasets catalog
 
 Local store for CraftSense Build+Fit trial data.  
-**Verified** copies live under `verified/`. Machine-readable catalog: `manifest.json`.
+**Verified** copies live under `verified/`. Machine-readable catalog: `manifest.json`.  
+**Git：** `raw/`、`verified/`、`fit_cases/` 及各类矩阵/表数据均被忽略，只提交本 README、脚本与 `manifest.json`。本地用下方脚本重新生成。
 
 ## Layout
 

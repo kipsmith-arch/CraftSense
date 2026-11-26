@@ -3,9 +3,17 @@ figures/*
 !figures/draw_design_overview.py
 !figures/craftsense-design-overview.png
 
-# datasets: keep catalog + verified small demos; ignore raw mirrors / large pulls
+# datasets: 只跟踪目录说明与脚本；原始/核查/案例数据一律不入库
 datasets/raw/
+datasets/verified/
+datasets/fit_cases/
+datasets/**/*.h5ad
+datasets/**/*.h5
+datasets/**/*.csv
+datasets/**/*.tsv
+datasets/**/*.mtx
 datasets/**/*.tar.gz
+datasets/**/*.zip
 datasets/**/*_test.*
 
 # 常见噪音
