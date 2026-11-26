@@ -1,29 +1,33 @@
 {
-  "generated_at": "2026-11-26T02:51:48Z",
+  "generated_at": "2026-11-26T09:46:13Z",
   "scanpy_version": "1.12.3",
   "anndata_version": "0.13.2",
-  "n_passed": 3,
+  "n_passed": 4,
   "n_failed_or_pending": 2,
-  "note": "Full CDN pulls for pbmc3k timed out in this environment; pbmc68k_reduced was ingested offline from scanpy package and verified.",
+  "note": "pbmc68k_reduced 已入库；细胞级 calib/holdout 见 splits/pbmc68k_reduced/；案例仅从对应分片抽样。拟合勿加载全量 verified 矩阵做调参。",
+  "split": {
+    "seed": 42,
+    "calib_frac": 0.6,
+    "unit": "cell"
+  },
   "datasets": [
     {
       "id": "pbmc68k_reduced",
-      "title": "10x PBMC 68k reduced (scanpy packaged demo)",
-      "acquisition": "copied from installed scanpy package (offline); originally 10x Genomics PBMC 68k demo reduced by scanpy authors",
+      "title": "10x PBMC 68k 缩减版（scanpy 包内演示数据，全量）",
+      "acquisition": "离线从已安装的 scanpy 包拷贝；上游为 10x Genomics PBMC 68k 演示，经 scanpy 作者缩减",
       "source": {
-        "provider": "scanpy==1.12.3 package data file 10x_pbmc68k_reduced.h5ad",
+        "provider": "scanpy==1.12.3 包内文件 10x_pbmc68k_reduced.h5ad",
         "upstream_10x": "https://www.10xgenomics.com/datasets/fresh-68-k-pbm-cs-donor-a-1-standard-1-1-0",
         "scanpy_docs": "https://scanpy.readthedocs.io/en/stable/generated/scanpy.datasets.pbmc68k_reduced.html",
-        "network_download": "not required for this file (shipped with scanpy)"
+        "network_download": "本文件随 scanpy 分发，无需联网下载"
       },
-      "license_note": "Public 10x-derived educational demo redistributed with scanpy; follow 10x Genomics dataset terms.",
+      "license_note": "公开的 10x 衍生教学演示，随 scanpy 再分发；遵守 10x Genomics 数据集条款。",
       "tasks_supported": [
-        "CraftSense line A (QC): observables n_counts / n_genes / percent_mito already present",
-        "CraftSense line B (annotation): bulk_labels + louvain as labels/weak labels",
-        "marker inspection via uns['rank_genes_groups'] if present",
-        "embedding inspection (X_umap / X_pca)"
+        "全量源矩阵；测评请用 splits/ 下 calib 与 holdout 分片",
+        "CraftSense 线路 A（质控）：n_counts / n_genes / percent_mito",
+        "CraftSense 线路 B（标注）：bulk_labels + louvain"
       ],
-      "downloaded_at": "2026-11-26T02:51:48Z",
+      "downloaded_at": "2026-11-26T09:46:12Z",
       "bytes": 1911295,
       "raw_path": "raw/pbmc68k_reduced.h5ad",
       "verification": {
@@ -71,12 +75,86 @@
       "verified_path": "verified/pbmc68k_reduced.h5ad"
     },
     {
-      "id": "pbmc68k_qc_fit_cases",
-      "title": "QC Fit case table derived from pbmc68k_reduced",
-      "path": "fit_cases/pbmc68k_qc_fit_cases.csv",
-      "n_cases": 15,
+      "id": "pbmc68k_reduced-cell-split",
+      "title": "pbmc68k_reduced 按细胞划分的校准集 / 检验集矩阵",
+      "parent": "pbmc68k_reduced",
+      "split": {
+        "seed": 42,
+        "calib_frac": 0.6,
+        "unit": "cell"
+      },
+      "calib_path": "splits/pbmc68k_reduced/calib.h5ad",
+      "holdout_path": "splits/pbmc68k_reduced/holdout.h5ad",
+      "n_calib_cells": 420,
+      "n_holdout_cells": 280,
+      "overlap_cells": 0,
       "tasks_supported": [
-        "CraftSense Fit line A case-wise self-check"
+        "拟合只加载 calib.h5ad",
+        "三方打分只加载 holdout.h5ad",
+        "案例表仅从对应分片抽样，见 cases/"
+      ],
+      "verification": {
+        "ok": true,
+        "errors": [],
+        "calib_summary": {
+          "n_obs": 420,
+          "n_vars": 765,
+          "nnz": 321266,
+          "obs_columns": [
+            "bulk_labels",
+            "n_genes",
+            "percent_mito",
+            "n_counts",
+            "S_score",
+            "G2M_score",
+            "phase",
+            "louvain"
+          ],
+          "obsm_keys": [
+            "X_pca",
+            "X_umap"
+          ]
+        },
+        "holdout_summary": {
+          "n_obs": 280,
+          "n_vars": 765,
+          "nnz": 214167,
+          "obs_columns": [
+            "bulk_labels",
+            "n_genes",
+            "percent_mito",
+            "n_counts",
+            "S_score",
+            "G2M_score",
+            "phase",
+            "louvain"
+          ],
+          "obsm_keys": [
+            "X_pca",
+            "X_umap"
+          ]
+        }
+      }
+    },
+    {
+      "id": "scrna-qc-cases",
+      "title": "scrna-qc 案例（仅从对应矩阵分片抽样）",
+      "task": "scrna-qc",
+      "split": {
+        "seed": 42,
+        "calib_frac": 0.6,
+        "matrix": "splits/pbmc68k_reduced"
+      },
+      "matrix_calib": "splits/pbmc68k_reduced/calib.h5ad",
+      "matrix_holdout": "splits/pbmc68k_reduced/holdout.h5ad",
+      "calib_path": "cases/scrna-qc/calib/cases.csv",
+      "holdout_path": "cases/scrna-qc/holdout/cases.csv",
+      "n_calib_cases": 15,
+      "n_holdout_cases": 15,
+      "n_calib_cells_in_matrix": 420,
+      "n_holdout_cells_in_matrix": 280,
+      "tasks_supported": [
+        "拟合：calib 矩阵 + calib 案例；打分：holdout 矩阵 + holdout 案例"
       ],
       "verification": {
         "ok": true,
@@ -84,12 +162,24 @@
       }
     },
     {
-      "id": "pbmc68k_annotation_fit_cases",
-      "title": "Annotation Fit case table (one cell per bulk_labels class)",
-      "path": "fit_cases/pbmc68k_annotation_fit_cases.csv",
-      "n_cases": 10,
+      "id": "scrna-annotation-cases",
+      "title": "scrna-annotation 案例（仅从对应矩阵分片抽样）",
+      "task": "scrna-annotation",
+      "split": {
+        "seed": 42,
+        "calib_frac": 0.6,
+        "matrix": "splits/pbmc68k_reduced"
+      },
+      "matrix_calib": "splits/pbmc68k_reduced/calib.h5ad",
+      "matrix_holdout": "splits/pbmc68k_reduced/holdout.h5ad",
+      "calib_path": "cases/scrna-annotation/calib/cases.csv",
+      "holdout_path": "cases/scrna-annotation/holdout/cases.csv",
+      "n_calib_cases": 10,
+      "n_holdout_cases": 10,
+      "n_calib_cells_in_matrix": 420,
+      "n_holdout_cells_in_matrix": 280,
       "tasks_supported": [
-        "CraftSense Fit line B with gold bulk_labels"
+        "拟合：calib 矩阵 + calib 案例；打分：holdout 矩阵 + holdout 案例"
       ],
       "verification": {
         "ok": true,
@@ -98,7 +188,7 @@
     },
     {
       "id": "pbmc3k_raw",
-      "title": "10x PBMC 3k raw (pending network)",
+      "title": "10x PBMC 3k 原始数据（待联网下载）",
       "status": "pending_download",
       "source": {
         "preferred_url": "https://exampledata.scverse.org/scanpy/pbmc3k_raw.h5ad",
@@ -106,30 +196,29 @@
         "upstream_page": "https://www.10xgenomics.com/datasets/3-k-pbm-cs-from-a-healthy-donor-1-standard-1-1-0"
       },
       "tasks_supported": [
-        "CraftSense line A QC from raw counts",
-        "full preprocessing tutorials"
+        "下载后须同样做细胞级 calib/holdout 切分"
       ],
       "verification": {
         "ok": false,
         "errors": [
-          "CDN download stalled on this machine (~KB/s then timeout). Re-run datasets/download_and_verify.py or curl when network allows."
+          "本机 CDN 下载曾超时。网络可用时重跑 download_and_verify.py，再接入切分。"
         ]
       }
     },
     {
       "id": "pbmc3k_processed",
-      "title": "10x PBMC 3k processed (pending network)",
+      "title": "10x PBMC 3k 已处理数据（待联网下载）",
       "status": "pending_download",
       "source": {
         "preferred_url": "https://exampledata.scverse.org/scanpy/pbmc3k.h5ad"
       },
       "tasks_supported": [
-        "small-scale annotation / clustering demos"
+        "下载后须同样做细胞级 calib/holdout 切分"
       ],
       "verification": {
         "ok": false,
         "errors": [
-          "Same network limitation as pbmc3k_raw."
+          "与 pbmc3k_raw 相同的网络限制。"
         ]
       }
     }
