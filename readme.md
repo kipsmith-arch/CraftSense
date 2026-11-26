@@ -39,3 +39,4 @@ Point your Agent Skills host at the `craft-sense` directory and load the skill b
 - Design: `docs/specs/2026-11-17-build-fit-design.md`
 - Plan: `docs/plans/2026-11-23-build-fit.md`
 - Trial resources (QC + annotation): `docs/resources/build-fit-trial-resources.md`
+- Local verified datasets: `datasets/` (`README.md`, `manifest.json`)
