@@ -1,7 +1,5 @@
-# dev：跟踪设计/计划文档；图默认不入库，例外：总览脚本与成品图
-figures/*
-!figures/draw_design_overview.py
-!figures/craftsense-design-overview.png
+# figures：全部不入库
+figures/
 
 # datasets: 只跟踪说明与脚本；矩阵与案例表不入库
 datasets/raw/
@@ -29,3 +27,6 @@ __pycache__/
 Thumbs.db
 *.tmp
 .cursor/
+craft-sense/scripts/node_modules/
+craft-sense/scripts/package-lock.json
+

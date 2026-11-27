@@ -77,11 +77,11 @@
 
 | 放哪 | 写什么 | 不写什么 |
 |------|--------|----------|
-| 根 `readme.md` | 产品简介、加载方式、根目录一览、分支同步 | 长资源表、某次测评 |
+| 根 `readme.md` / `readme.en.md` | 产品简介、加载方式、根目录一览、分支同步（中/英） | 长资源表、某次测评 |
 | 子目录 `README.md` | 本目录职责、布局、脚本/开跑约定 | 设计决策史 |
 | `experiments/<任务>/materials.md` | 该任务构建用教程/论文 | 矩阵与案例正文 |
 | `docs/specs/`、`docs/plans/` | 规格与实施计划 | 使用手册、数据正文、跑分 |
-| `docs/fixtures/` | 规程**示例**夹具 | 真实测评结果 |
+| `craft-sense/examples/` | 决策点图与拟合日志样例 | 真实测评结果 |
 
 谁找什么：加载元技能 → 根 readme / `craft-sense/`；数据与 calib/holdout → `datasets/`；任务构建材料 → `experiments/<任务>/materials.md`；测评三份技能 → `experiments/<任务>/skills/`；某次打分 → `results/run-XX/`；跨次结论 → `summary.md`；设计为何 → `docs/`。
 
@@ -91,7 +91,8 @@
 
 ```text
 craftsense/
-├── readme.md
+├── readme.md                      # 中文默认
+├── readme.en.md
 ├── craft-sense/
 ├── datasets/                      # 测评输入（数据不入库）
 │   ├── README.md
@@ -118,19 +119,18 @@ craftsense/
 │               └── comparison.md
 ├── docs/
 │   ├── specs/
-│   ├── plans/
-│   └── fixtures/
+│   └── plans/
 └── figures/
 ```
 
 | 路径 | 一句话 |
 |------|--------|
-| `craft-sense/` | 对外加载的 CraftSense 正文 |
+| `craft-sense/` | 对外加载的 CraftSense 正文；`examples/` 为图与拟合日志样例 |
 | `datasets/` | 矩阵 + 按任务的 calib/holdout 案例 |
 | `experiments/` | 按任务：材料、`skills/` 一套三份、`results/` 多次打分 |
-| `docs/` | 规格、计划、示例夹具 |
-| `figures/` | 设计图 |
-| 根 `readme.md` | 门面 + 目录地图 |
+| `docs/` | 规格与计划 |
+| `figures/` | 本地设计图（不入库） |
+| 根 `readme.md` / `readme.en.md` | 门面 + 目录地图（中/英） |
 
 ### `datasets/cases/`
 
@@ -186,6 +186,6 @@ experiments/scrna-qc/
 
 ## 5. 硬约束
 
-- `main` 只公开：`craft-sense/` + 根 `readme.md`。  
+- `main` 只公开：`craft-sense/` + 根 `readme.md` / `readme.en.md`。  
 - 矩阵/案例数据永不入库。  
 - 不引入新顶层品牌路径。
