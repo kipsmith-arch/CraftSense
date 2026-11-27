@@ -39,6 +39,7 @@ git commit -m "Sync craft-sense and readme from dev"
 
 - 目录布局：`docs/specs/2026-11-26-directory-layout-design.md`
 - 决策点图格式：`docs/specs/2026-11-27-decision-graph-format.md`
-- 决策点图 / 拟合日志样例：`craft-sense/examples/`
+- 决策日志格式：`docs/specs/2026-11-27-decision-log-format.md`
+- 决策点图 / 拟合日志 / 决策日志样例：`craft-sense/examples/`
 - 数据目录说明：`datasets/README.md`
 - 实验测评：`experiments/README.md`

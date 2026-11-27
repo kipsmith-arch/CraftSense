@@ -58,3 +58,5 @@ python craft-sense/scripts/render_decision_graph.py --self-test
 | `indicators`、`regions`（含 `title`） | `trigger`、`actions[].next`、拓扑出口集合 |
 
 落盘后必须重新渲染，再同步领域 `SKILL.md`，并追加 `references/fit-log.md`。
+
+技能按图做判断时另写决策日志，格式见 `docs/specs/2026-11-27-decision-log-format.md`。图本身不记录某次案例选了哪条。

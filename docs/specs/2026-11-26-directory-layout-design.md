@@ -66,7 +66,7 @@
 **阶段 B — 跑结果（可多次，技能不变）**
 
 5. 开 `results/run-XX/`。  
-6. 加载 `skills/` 下同一套三份技能，只在 **holdout** 上三列打分 → 本 run 的 `comparison.md`。  
+6. 加载 `skills/` 下同一套三份技能，只在 **holdout** 上三列打分 → 本 run 的 `comparison.md`。CraftSense 两臂同时把决策日志写到 `results/run-XX/<臂>/decision-log.jsonl`。  
 7. 重复 5–6 共 N 次 → 写任务级 `summary.md`。
 
 未出 holdout 对照（且无跨次汇总就声称稳定结论），不得说「更靠谱」或「更优」。
@@ -81,7 +81,7 @@
 | 子目录 `README.md` | 本目录职责、布局、脚本/开跑约定 | 设计决策史 |
 | `experiments/<任务>/materials.md` | 该任务构建用教程/论文 | 矩阵与案例正文 |
 | `docs/specs/`、`docs/plans/` | 规格与实施计划 | 使用手册、数据正文、跑分 |
-| `craft-sense/examples/` | 决策点图与拟合日志样例 | 真实测评结果 |
+| `craft-sense/examples/` | 决策点图、拟合日志、决策日志样例 | 真实测评结果 |
 
 谁找什么：加载元技能 → 根 readme / `craft-sense/`；数据与 calib/holdout → `datasets/`；任务构建材料 → `experiments/<任务>/materials.md`；测评三份技能 → `experiments/<任务>/skills/`；某次打分 → `results/run-XX/`；跨次结论 → `summary.md`；设计为何 → `docs/`。
 
@@ -116,7 +116,9 @@ craftsense/
 │       │   └── skill-creator/
 │       └── results/
 │           └── run-XX/
-│               └── comparison.md
+│               ├── comparison.md
+│               ├── craftsense-build/decision-log.jsonl
+│               └── craftsense-fit/decision-log.jsonl
 ├── docs/
 │   ├── specs/
 │   └── plans/
@@ -125,7 +127,7 @@ craftsense/
 
 | 路径 | 一句话 |
 |------|--------|
-| `craft-sense/` | 对外加载的 CraftSense 正文；`examples/` 为图与拟合日志样例 |
+| `craft-sense/` | 对外加载的 CraftSense 正文；`examples/` 为图、拟合日志与决策日志样例 |
 | `datasets/` | 矩阵 + 按任务的 calib/holdout 案例 |
 | `experiments/` | 按任务：材料、`skills/` 一套三份、`results/` 多次打分 |
 | `docs/` | 规格与计划 |
@@ -163,7 +165,11 @@ experiments/scrna-qc/
 │       └── SKILL.md
 └── results/                       # 有跑分再建 run
     └── run-XX/
-        └── comparison.md          # 仅 holdout；可写模型等元信息
+        ├── comparison.md          # 仅 holdout；可写模型等元信息
+        ├── craftsense-build/
+        │   └── decision-log.jsonl
+        └── craftsense-fit/
+            └── decision-log.jsonl
 ```
 
 | 东西 | 放哪 |
@@ -172,6 +178,7 @@ experiments/scrna-qc/
 | 三份技能正文 | `skills/<方法>/`（以 `SKILL.md` 为准） |
 | 拟合过程 | `craftsense-fit/references/fit-log.md`；重做原因写任务 `summary.md` |
 | 单次打分结果 | `results/run-XX/comparison.md`（**只基于 holdout**） |
+| CraftSense 运行轨迹 | `results/run-XX/craftsense-build/decision-log.jsonl` 与 `craftsense-fit/` 下同名文件。格式见 `docs/specs/2026-11-27-decision-log-format.md`。`skill-creator` 不写这份日志 |
 | 跨次是否站得住 | 任务级 `summary.md` |
 | 校准/检验案例 | `datasets/cases/<任务>/`；experiments 只写路径 |
 

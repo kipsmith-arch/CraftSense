@@ -18,7 +18,7 @@ CraftSense does two separately triggerable jobs: **Build** and **Fit**.
 - **Build:** From the user's workflow or materials (blog, tutorial, paper), author a new domain skill in a new directory with `SKILL.md` and any files the body will read. Draft a decision-point graph first (bamboo-joint / 竹节 model; see below).
 - **Fit:** On an **existing** decision-point skill, use user-provided data (no fixed schema) to calibrate only **`indicators` / `regions`** (including `title`) in the machine YAML, sync the skill body, append a fit log, and re-render the graph. Do not change `trigger` or `actions[].next` (topology).
 
-Read-only examples: `examples/decision-graph.md`, `examples/fit-log.md`. Renderer: `scripts/render_decision_graph.py`.
+Read-only examples: `examples/decision-graph.md`, `examples/fit-log.md`, `examples/decision-log.jsonl`. Renderer: `scripts/render_decision_graph.py`. Decision-log check: `scripts/check_decision_log.py`.
 
 Do not edit this CraftSense instruction file unless the user is maintaining CraftSense itself.
 
@@ -89,7 +89,33 @@ Require this in the new skill: at a decision point, if the environment can spawn
 
 If no subagent is available, judge in the main loop—do not re-summarize for its own sake.
 
-In the sample "carry by probability" match: the subagent picks one `actions` row from the current region (e.g. "bring umbrella") and returns the action plus a short reason. The main loop keeps only that conclusion.
+In the sample "carry by probability" match: the subagent picks one `actions` row from the current region and returns the action plus a short reason. The main loop keeps only that conclusion.
+
+## Decision log
+
+A generated domain skill appends one machine-readable record at every decision point, so a later pass can see the chosen action, the indicator values, and whether to edit a region or an indicator. Example: `examples/decision-log.jsonl`. Spec: `docs/specs/2026-11-27-decision-log-format.md`.
+
+Copy the Chinese section from `SKILL.md` into the new skill (the caller supplies the path). Keep the JSON keys in English. Use the English section below only when the user asked for an English domain skill.
+
+```markdown
+## Decision log
+
+After judging a decision point, append one JSON line to the path the caller gave (otherwise `decision-log.jsonl` in the working directory). The caller must pass `case_id`. Record only this conclusion. Do not write deliberation, gold labels, or matrix dumps. Do not put the log under `references/`.
+
+If no region matches: set `region` and `chosen` to `null`, `terminal` to `true`, and say in `reason` which indicator blocked. Do not invent an action that is not on the graph.
+
+When the case table has a label column, the terminal action `title` uses that column's vocabulary (`suggested_action` for QC, `gold_label` for annotation).
+
+Every line has these keys: `schema` (`craftsense.decision-log/v1`), `case_id`, `seq` (1..n per case with no gaps), `terminal` (true only on the last line of that case), `judge` (`subagent` or `main`), `joint_id`, `trigger` (`{id, title}`), `decision` (`{id, title}`), `indicators` (every indicator key on that joint; null when unreadable), `region` (`{id, title}` or null), `options` (every action on that joint, graph order, each `{when, title, next}`), `chosen` (the selected `{when, title, next}`, or null when no region matched), `reason` (one or two sentences), `evidence` (array of short excerpts, may be empty). Copy `title` strings from the graph verbatim.
+```
+
+When a subagent can be spawned, it fills this record and the main loop only appends the line. Otherwise set `judge` to `main` and use the same fields.
+
+Check:
+
+```text
+python craft-sense/scripts/check_decision_log.py <log.jsonl> --graph <domain-skill>/references/decision-graph.md
+```
 
 ## Writing the skill
 

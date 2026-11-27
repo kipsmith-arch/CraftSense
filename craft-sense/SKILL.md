@@ -16,7 +16,7 @@ description: >
 - **构建：** 根据用户的办事流程或材料（博客、教程、论文），写一份新的领域技能。新技能放在一个新目录里，里面有 `SKILL.md`，以及正文里会读到的文件。动笔前先整理决策点图（竹节模型；见下）。
 - **拟合：** 对**已有**决策点技能，用用户提供的数据（不要求固定格式）只校准机器 YAML 里的 **`indicators` / `regions`**（含 `title`），同步技能正文，追加拟合日志，并重新渲染图。不改 `trigger` 与 `actions[].next`（拓扑）。
 
-样例（只读对照）：`examples/decision-graph.md`、`examples/fit-log.md`。渲染脚本：`scripts/render_decision_graph.py`。
+样例（只读对照）：`examples/decision-graph.md`、`examples/fit-log.md`、`examples/decision-log.jsonl`。渲染脚本：`scripts/render_decision_graph.py`。决策日志校验：`scripts/check_decision_log.py`。
 
 不要改你正在读的这份 CraftSense 说明（除非用户在维护 CraftSense 本身）。
 
@@ -87,7 +87,33 @@ python craft-sense/scripts/render_decision_graph.py <领域技能>/references/de
 
 当前环境不能另开 subagent 时，判断就在主循环里做，不必再摘要一遍。
 
-样例里「按降雨概率决定怎么携带」：subagent 根据当前指标落入的区间选出一条 `actions`（例如「带伞出门」），返回动作与简短理由。主循环往后只拿着这一结论继续。
+样例里「按降雨概率决定怎么携带」：subagent 根据当前指标落入的区间选出一条 `actions`，返回动作与简短理由。主循环往后只拿着这一结论继续。
+
+## 决策日志
+
+生成的领域技能每次走过决策点，都要追加一条机器可读记录，方便事后看选了哪条、指标是多少、该改区间还是改指标。样例：`examples/decision-log.jsonl`。规格：`docs/specs/2026-11-27-decision-log-format.md`。
+
+把下面这一节写进新技能的 `SKILL.md`（调用方改路径即可）。键名保持英文。
+
+```markdown
+## 决策日志
+
+到了决策点并判断结束后，向调用方给出的日志路径追加一行 JSON（未给路径则写工作目录 `decision-log.jsonl`）。调用方必须提供 `case_id`。只记这条结论。推敲过程、金标、矩阵原文不写入。不要把日志放进 `references/`。
+
+没有落入任何区间：`region` 与 `chosen` 都写 `null`，`terminal` 为 `true`，`reason` 写明卡在哪个指标。不要自造图上没有的动作。
+
+有案例表判定列时，终态动作的 `title` 与该列用同一套字符串（质控是 `suggested_action`，标注是 `gold_label`）。
+
+每条都带这些键：`schema`（`craftsense.decision-log/v1`）、`case_id`、`seq`（该案例从 1 连续递增）、`terminal`（最后一条为 true）、`judge`（`subagent` 或 `main`）、`joint_id`、`trigger`（`{id, title}`）、`decision`（`{id, title}`）、`indicators`（该竹节全部指标键，读不到为 null）、`region`（`{id, title}` 或 null）、`options`（该竹节全部动作，顺序与图一致，每项 `{when, title, next}`）、`chosen`（选中的 `{when, title, next}`，没有落入区间则为 null）、`reason`（一两句）、`evidence`（短摘录数组，可为空）。`title` 与图中对应字段逐字相同。
+```
+
+子 agent 能开时由它填这条记录，主循环只负责追加这一行。开不了时 `judge` 写 `main`，字段相同。
+
+写完可核对：
+
+```text
+python craft-sense/scripts/check_decision_log.py <日志.jsonl> --graph <领域技能>/references/decision-graph.md
+```
 
 ## 写技能
 
