@@ -18,7 +18,7 @@ Turn judgment structure in a domain workflow into a reusable skill: draft a deci
 ## Branches
 
 - **`main`**: public skill + this readme (`craft-sense/`, `readme.md`).
-- **`dev`**: full history for design, plans, datasets catalog, experiments skeleton.
+- **`dev`**: design, plans, datasets catalog, experiments.
 
 ## Sync `dev` → `main`
 
@@ -40,5 +40,5 @@ Point your Agent Skills host at the `craft-sense` directory and load the skill b
 - Directory layout: `docs/specs/2026-11-26-directory-layout-design.md`
 - Build+Fit design: `docs/specs/2026-11-17-build-fit-design.md`
 - Plan: `docs/plans/2026-11-23-build-fit.md`
-- Data + build materials: `datasets/README.md`
-- Experiments: `experiments/README.md`
+- Data catalog: `datasets/README.md`
+- Experiments (materials + skills + results): `experiments/README.md`

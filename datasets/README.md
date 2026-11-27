@@ -1,10 +1,10 @@
 # 数据集目录
 
-CraftSense 测评与试跑的**输入**存放处：矩阵、按任务划分的校准集/检验集、以及构建用材料链接。  
-核查通过的矩阵在 `verified/`。机器可读目录：`manifest.json`。  
-测评产出（三份技能与打分结果）在 `experiments/`，不在本目录。
+CraftSense 测评的**数据输入**：矩阵、按细胞划分的校准集/检验集、案例表。  
+构建用教程/论文材料在对应任务下：`experiments/<任务>/materials.md`，**不在本目录**。  
+测评产出（三份技能与打分结果）在 `experiments/`。
 
-**Git：** `raw/`、`verified/`、`cases/` 及各类矩阵/表数据均被忽略，只提交本 README、脚本与 `manifest.json`。本地用下方脚本重新生成。
+**Git：** `raw/`、`verified/`、`splits/`、`cases/` 及各类矩阵/表数据均被忽略，只提交本 README、脚本与 `manifest.json`。本地用下方脚本重新生成。
 
 ## 目录结构
 
@@ -20,7 +20,10 @@ CraftSense 测评与试跑的**输入**存放处：矩阵、按任务划分的�
 | `ingest_local_and_verify.py` | 离线入库、**按细胞**切分、再生成案例 |
 | `download_and_verify.py` | 在线拉取 scverse / 10x（需可用 CDN） |
 
-任务短名示例：`scrna-qc`（质控）、`scrna-annotation`（细胞标注）。
+任务短名示例：`scrna-qc`（质控）、`scrna-annotation`（细胞标注）。材料见：
+
+- `experiments/scrna-qc/materials.md`
+- `experiments/scrna-annotation/materials.md`
 
 ## 校准集 / 检验集（矩阵 + 案例）
 
@@ -53,46 +56,11 @@ CraftSense 测评与试跑的**输入**存放处：矩阵、按任务划分的�
 
 由 ingest 脚本按细胞切分生成；具体细胞数以 `manifest.json` / `splits/.../split_manifest.json` 为准。
 
-**可支持任务**
+**可支持任务（字段层面）**
 
 - **质控（`scrna-qc`）：** `.obs` 已有 `n_counts`、`n_genes`、`percent_mito`  
 - **细胞标注（`scrna-annotation`）：** `bulk_labels` 作金标准；`louvain` 作弱聚类标签  
 - 标记基因 / 嵌入：`uns['rank_genes_groups']`、`obsm['X_umap']`、`obsm['X_pca']`
-
-## 构建材料（试跑包）
-
-面向构建决策点技能；与 `experiments/` 中三方对照配合使用。
-
-### 线 A — 质控（任务 `scrna-qc`）
-
-| 名称 | 用途 | 链接 |
-|------|------|------|
-| Single-cell Best Practices · Quality Control | Build 首选 | https://www.sc-best-practices.org/preprocessing-visualization/quality-control/ |
-| Single-cell Best Practices（全书） | Build 背景 | https://www.sc-best-practices.org/ |
-| Luecken & Theis 2019 | Build 对照旧尺子 | https://pmc.ncbi.nlm.nih.gov/articles/PMC6582955/ |
-| 10x QC filter considerations | Build / 叙事 | https://www.10xgenomics.com/analysis-guides/common-considerations-for-quality-control-filters-for-single-cell-rna-seq-data |
-| Seurat Guided Clustering Tutorial | Build（易出硬数字） | 搜索官方 “Seurat Guided Clustering Tutorial” |
-| ddqc (Fleming et al.) | 自适应阈叙事 | https://pmc.ncbi.nlm.nih.gov/articles/PMC9793662/ |
-
-本地矩阵：`verified/pbmc68k_reduced.h5ad`。案例：上表 `scrna-qc` calib/holdout。
-
-### 线 B — 细胞标注（任务 `scrna-annotation`）
-
-| 名称 | 用途 | 链接 |
-|------|------|------|
-| Azimuth 文档 / 参考映射 | Build 首选之一 | Azimuth / Satija lab 官方文档 |
-| Best Practices 标注相关章 | Build | https://www.sc-best-practices.org/ |
-| CASSIA 等自动标注文 | Build 辅 | 检索 CASSIA cell annotation |
-| OnClass / 层级 ontology | 粒度决策 | 检索 OnClass cell ontology annotation |
-| Tabula Sapiens / HLCA / CELLxGENE | Fit 金标取材（大体量，需抽子集） | CELLxGENE 等发布页 |
-
-本地可先用 PBMC68k 的 `bulk_labels` 做小规模对照；图谱级数据此处**未**下载。
-
-### 推荐顺序
-
-1. 包 A（`scrna-qc`）：Best Practices QC 构建 → calib 拟合 → holdout 上三方打分（见 `experiments/scrna-qc/`）。  
-2. 包 B（`scrna-annotation`）：同理。  
-3. 可选串联：先 QC 再标注，看过紧过滤是否吃掉稀有类型。
 
 ## 待下载（网络）
 
@@ -100,10 +68,10 @@ CraftSense 测评与试跑的**输入**存放处：矩阵、按任务划分的�
 python datasets/download_and_verify.py
 ```
 
-| 编号 | 地址 | 任务 |
-|------|------|------|
-| `pbmc3k_raw` | https://exampledata.scverse.org/scanpy/pbmc3k_raw.h5ad | 原始计数质控 |
-| `pbmc3k_processed` | https://exampledata.scverse.org/scanpy/pbmc3k.h5ad | 小规模标注演示 |
+| 编号 | 地址 | 用途提示 |
+|------|------|----------|
+| `pbmc3k_raw` | https://exampledata.scverse.org/scanpy/pbmc3k_raw.h5ad | 原始计数；下载后须再切分 |
+| `pbmc3k_processed` | https://exampledata.scverse.org/scanpy/pbmc3k.h5ad | 已处理；下载后须再切分 |
 | `pbmc3k` 10x 压缩包 | https://cf.10xgenomics.com/samples/cell-exp/1.1.0/pbmc3k/pbmc3k_filtered_gene_bc_matrices.tar.gz | 官方 10x 矩阵 |
 
 ## 重新核查并划分案例
