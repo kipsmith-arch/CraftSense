@@ -16,7 +16,7 @@ description: >
 - **构建：** 根据用户的办事流程或材料（博客、教程、论文），写一份新的领域技能。新技能放在一个新目录里，里面有 `SKILL.md`，以及正文里会读到的文件。动笔前先整理决策点图（竹节模型；见下）。
 - **拟合：** 对**已有**决策点技能，用用户提供的数据（不要求固定格式）只校准机器 YAML 里的 **`indicators` / `regions`**（含 `title`），同步技能正文，追加拟合日志，并重新渲染图。不改 `trigger` 与 `actions[].next`（拓扑）。
 
-样例（只读对照）：`examples/decision-graph.md`、`examples/fit-log.md`、`examples/decision-log.jsonl`。渲染脚本：`scripts/render_decision_graph.py`。决策日志校验：`scripts/check_decision_log.py`。
+样例（只读对照）：`examples/decision-graph.md`、`examples/fit-log.md`、`examples/decision-log.jsonl`。决策点图格式：`references/decision-graph-format.md`。决策日志格式：`references/decision-log-format.md`。渲染脚本：`scripts/render_decision_graph.py`。决策日志校验：`scripts/check_decision_log.py`。
 
 不要改你正在读的这份 CraftSense 说明（除非用户在维护 CraftSense 本身）。
 
@@ -47,29 +47,9 @@ description: >
 
 ## 决策点和决策点图
 
-决策点是流程里的一个岔路口：触发动作已经发生，仍有多种合理下一步，必须按指标落入的区间来选。
+决策点是流程里的一个岔路口：触发动作已经发生，仍有多种合理下一步，必须按指标落入的区间来选。动笔前先读 `references/decision-graph-format.md`。样例：`examples/decision-graph.md`。
 
-图的基本单元是**竹节**（YAML 里一节为 `joints` 下的一项）：
-
-- **节间 / 触发（`trigger`）**：把流程「长」到这一节的**具体已发生动作**（不要写「要去干什么」这种目的句）。
-- **节上 / 决策头**：只要 **指标（`indicators`）**、**阈值区间（`regions`）**、**候选动作（`actions`）**。
-- **`actions` 每一项**：`when`（落在哪一区间/条件）+ `title`（给人看的动作名）+ `next`（下一节竹节 id，或 `null` 结束）。
-
-没有新的触发，就不要另开一节——应合并进同一决策点。禁止节上决策直接接下一节决策；中间必须有触发（新的一截节间）。
-
-人读的自然语言一律来自各字段的 **`title`**（指标、区间、动作、触发、决策名都要有）。形式条件写在 `regions` / `when` 里给机器用；渲染脚本**不得**把表达式意译成散文。
-
-完整样例见 `examples/decision-graph.md`（含故事、流程图、决策表、机器 YAML）。
-
-### 怎么保存
-
-决策点图写进**领域技能**目录：`references/decision-graph.md`。本 CraftSense 目录下的样例在 `examples/decision-graph.md`，不是领域技能图。新技能的 `SKILL.md` 须写明何时去读图。领域技能**默认用中文**；用户明确要求其他语言时再换。
-
-文件固定三节（顺序勿改）：
-
-1. **`## 流程`** — Mermaid（脚本生成；勿手改）
-2. **`## 决策点`** — 表（脚本生成；勿手改）
-3. **`## 机器可读`** — 唯一权威：`yaml` 围栏（构建/拟合只改这里）
+把 `references/decision-graph-format.md` 复制到新技能的 `references/`。决策点图写到新技能的 `references/decision-graph.md`。新技能的 `SKILL.md` 须写明何时去读这张图。领域技能**默认用中文**；用户明确要求其他语言时再换。
 
 写完或改完机器 YAML 后执行：
 
@@ -91,23 +71,17 @@ python craft-sense/scripts/render_decision_graph.py <领域技能>/references/de
 
 ## 决策日志
 
-生成的领域技能每次走过决策点，都要追加一条机器可读记录，方便事后看选了哪条、指标是多少、该改区间还是改指标。样例：`examples/decision-log.jsonl`。规格：`docs/specs/2026-11-27-decision-log-format.md`。
+生成的领域技能每次走过决策点，都要追加一条机器可读记录。格式写在 `references/decision-log-format.md`。样例：`examples/decision-log.jsonl`。
 
-把下面这一节写进新技能的 `SKILL.md`（调用方改路径即可）。键名保持英文。
+把 `references/decision-log-format.md` 复制到新技能的 `references/`。新技能的 `SKILL.md` 写入：
 
 ```markdown
 ## 决策日志
 
-到了决策点并判断结束后，向调用方给出的日志路径追加一行 JSON（未给路径则写工作目录 `decision-log.jsonl`）。调用方必须提供 `case_id`。只记这条结论。推敲过程、金标、矩阵原文不写入。不要把日志放进 `references/`。
-
-没有落入任何区间：`region` 与 `chosen` 都写 `null`，`terminal` 为 `true`，`reason` 写明卡在哪个指标。不要自造图上没有的动作。
-
-有案例表判定列时，终态动作的 `title` 与该列用同一套字符串（质控是 `suggested_action`，标注是 `gold_label`）。
-
-每条都带这些键：`schema`（`craftsense.decision-log/v1`）、`case_id`、`seq`（该案例从 1 连续递增）、`terminal`（最后一条为 true）、`judge`（`subagent` 或 `main`）、`joint_id`、`trigger`（`{id, title}`）、`decision`（`{id, title}`）、`indicators`（该竹节全部指标键，读不到为 null）、`region`（`{id, title}` 或 null）、`options`（该竹节全部动作，顺序与图一致，每项 `{when, title, next}`）、`chosen`（选中的 `{when, title, next}`，没有落入区间则为 null）、`reason`（一两句）、`evidence`（短摘录数组，可为空）。`title` 与图中对应字段逐字相同。
+到了决策点并判断结束后，按 `references/decision-log-format.md` 追加一行 JSON。日志路径由调用方传入；未传入则写工作目录 `decision-log.jsonl`。
 ```
 
-子 agent 能开时由它填这条记录，主循环只负责追加这一行。开不了时 `judge` 写 `main`，字段相同。
+子 agent 能开时由它按该格式填这条记录，主循环只负责追加这一行。开不了时 `judge` 写 `main`。
 
 写完可核对：
 

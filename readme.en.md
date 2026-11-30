@@ -38,8 +38,8 @@ Point your Agent Skills host at the `craft-sense` directory and load the skill b
 ## Docs & trials (on `dev`)
 
 - Directory layout: `docs/specs/2026-11-26-directory-layout-design.md`
-- Decision-graph format: `docs/specs/2026-11-27-decision-graph-format.md`
-- Decision-log format: `docs/specs/2026-11-27-decision-log-format.md`
+- Decision-graph format: `craft-sense/references/decision-graph-format.md`
+- Decision-log format: `craft-sense/references/decision-log-format.md`
 - Decision-graph / fit-log / decision-log examples: `craft-sense/examples/`
 - Data catalog: `datasets/README.md`
 - Experiments: `experiments/README.md`

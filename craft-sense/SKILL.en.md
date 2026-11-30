@@ -18,7 +18,7 @@ CraftSense does two separately triggerable jobs: **Build** and **Fit**.
 - **Build:** From the user's workflow or materials (blog, tutorial, paper), author a new domain skill in a new directory with `SKILL.md` and any files the body will read. Draft a decision-point graph first (bamboo-joint / 竹节 model; see below).
 - **Fit:** On an **existing** decision-point skill, use user-provided data (no fixed schema) to calibrate only **`indicators` / `regions`** (including `title`) in the machine YAML, sync the skill body, append a fit log, and re-render the graph. Do not change `trigger` or `actions[].next` (topology).
 
-Read-only examples: `examples/decision-graph.md`, `examples/fit-log.md`, `examples/decision-log.jsonl`. Renderer: `scripts/render_decision_graph.py`. Decision-log check: `scripts/check_decision_log.py`.
+Read-only examples: `examples/decision-graph.md`, `examples/fit-log.md`, `examples/decision-log.jsonl`. Decision-graph format: `references/decision-graph-format.md`. Decision-log format: `references/decision-log-format.md`. Renderer: `scripts/render_decision_graph.py`. Decision-log check: `scripts/check_decision_log.py`.
 
 Do not edit this CraftSense instruction file unless the user is maintaining CraftSense itself.
 
@@ -49,29 +49,9 @@ If docs or similar skills are available, skim them before asking; do not dump al
 
 ## Decision points and the decision-point graph
 
-A decision point is a fork: a **triggering action** has occurred, several reasonable next steps remain, and someone must choose by which **region** the **indicators** fall into.
+A decision point is a fork: a triggering action has occurred, several reasonable next steps remain, and someone must choose by which region the indicators fall into. Read `references/decision-graph-format.md` before writing the graph. Example: `examples/decision-graph.md`.
 
-The graph unit is a **bamboo joint** (竹节; one entry under YAML `joints`):
-
-- **Internode / trigger (`trigger`):** the concrete action that grew the flow up to this joint (what already happened—not a purpose clause like "in order to decide X").
-- **Node / decision head:** only **`indicators`**, **`regions`**, and **`actions`**.
-- **Each `actions` item:** `when` (region/condition) + `title` (human-facing action name) + `next` (next joint id, or `null` for end).
-
-If there is no new trigger, do **not** open another joint—merge into one decision. Do not chain decision-head to decision-head without a trigger (a new internode) in between.
-
-All human-readable wording comes from each field's **`title`**. Formal conditions live under `regions` / `when` for machines; the render script **must not** paraphrase expressions into prose.
-
-Full example: `examples/decision-graph.md` (story, Mermaid, tables, machine YAML).
-
-### Where to save it
-
-Write the graph to `references/decision-graph.md` in the **domain** skill directory. CraftSense's own copy for authors is `examples/decision-graph.md`. The new skill's `SKILL.md` must say when to read the graph. Default domain skill language is **Chinese**; use English (or another language) only when the user asks.
-
-File shape (fixed order):
-
-1. **`## 流程`** — Mermaid (generated; do not hand-edit)
-2. **`## 决策点`** — tables (generated; do not hand-edit)
-3. **`## 机器可读`** — sole authority: fenced `yaml` (Build/Fit edit only here)
+Copy `references/decision-graph-format.md` into the new skill's `references/`. Write that skill's graph to `references/decision-graph.md`. Its `SKILL.md` must say when to read the graph. Default domain skill language is **Chinese**; use another language only when the user asks. The format file stays as it is.
 
 After writing or editing the machine YAML, run:
 
@@ -93,23 +73,17 @@ In the sample "carry by probability" match: the subagent picks one `actions` row
 
 ## Decision log
 
-A generated domain skill appends one machine-readable record at every decision point, so a later pass can see the chosen action, the indicator values, and whether to edit a region or an indicator. Example: `examples/decision-log.jsonl`. Spec: `docs/specs/2026-11-27-decision-log-format.md`.
+A generated domain skill appends one machine-readable record at every decision point. The format is `references/decision-log-format.md`. Example: `examples/decision-log.jsonl`.
 
-Copy the Chinese section from `SKILL.md` into the new skill (the caller supplies the path). Keep the JSON keys in English. Use the English section below only when the user asked for an English domain skill.
+Copy `references/decision-log-format.md` into the new skill's `references/`. In that skill's `SKILL.md`, add:
 
 ```markdown
-## Decision log
+## 决策日志
 
-After judging a decision point, append one JSON line to the path the caller gave (otherwise `decision-log.jsonl` in the working directory). The caller must pass `case_id`. Record only this conclusion. Do not write deliberation, gold labels, or matrix dumps. Do not put the log under `references/`.
-
-If no region matches: set `region` and `chosen` to `null`, `terminal` to `true`, and say in `reason` which indicator blocked. Do not invent an action that is not on the graph.
-
-When the case table has a label column, the terminal action `title` uses that column's vocabulary (`suggested_action` for QC, `gold_label` for annotation).
-
-Every line has these keys: `schema` (`craftsense.decision-log/v1`), `case_id`, `seq` (1..n per case with no gaps), `terminal` (true only on the last line of that case), `judge` (`subagent` or `main`), `joint_id`, `trigger` (`{id, title}`), `decision` (`{id, title}`), `indicators` (every indicator key on that joint; null when unreadable), `region` (`{id, title}` or null), `options` (every action on that joint, graph order, each `{when, title, next}`), `chosen` (the selected `{when, title, next}`, or null when no region matched), `reason` (one or two sentences), `evidence` (array of short excerpts, may be empty). Copy `title` strings from the graph verbatim.
+到了决策点并判断结束后，按 `references/decision-log-format.md` 追加一行 JSON。日志路径由调用方传入；未传入则写工作目录 `decision-log.jsonl`。
 ```
 
-When a subagent can be spawned, it fills this record and the main loop only appends the line. Otherwise set `judge` to `main` and use the same fields.
+Keep this pointer in Chinese unless the user asked for another language. The format file stays as it is. When a subagent can be spawned, it fills the record according to that file and the main loop only appends the line. Otherwise set `judge` to `main`.
 
 Check:
 

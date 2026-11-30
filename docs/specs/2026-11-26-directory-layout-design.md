@@ -178,7 +178,7 @@ experiments/scrna-qc/
 | 三份技能正文 | `skills/<方法>/`（以 `SKILL.md` 为准） |
 | 拟合过程 | `craftsense-fit/references/fit-log.md`；重做原因写任务 `summary.md` |
 | 单次打分结果 | `results/run-XX/comparison.md`（**只基于 holdout**） |
-| CraftSense 运行轨迹 | `results/run-XX/craftsense-build/decision-log.jsonl` 与 `craftsense-fit/` 下同名文件。格式见 `docs/specs/2026-11-27-decision-log-format.md`。`skill-creator` 不写这份日志 |
+| CraftSense 运行轨迹 | `results/run-XX/craftsense-build/decision-log.jsonl` 与 `craftsense-fit/` 下同名文件。格式见 `craft-sense/references/decision-log-format.md`。`skill-creator` 不写这份日志 |
 | 跨次是否站得住 | 任务级 `summary.md` |
 | 校准/检验案例 | `datasets/cases/<任务>/`；experiments 只写路径 |
 
