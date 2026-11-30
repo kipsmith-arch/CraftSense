@@ -33,7 +33,7 @@ experiments/
 4. 单次 `results/run-XX/comparison.md` 可作观察；对外声称「更靠谱 / 更优」看任务级 `summary.md`（建议至少 3 次结果跑）。  
 5. **打分怎么算「对」**：按该任务的参考材料与金标/停准自定，写在本任务目录（例如 `rubric.md` 或 `summary.md` 开头），**不要**指望仓库里有一份全局打分表。  
 6. 不把大矩阵拷进本目录；数据路径写在 `summary.md` / `materials.md` / 各次 `comparison.md`。没有 `SKILL.md` 即表示该技能尚未生成。  
-7. **CraftSense 的运行轨迹**：`craftsense-build` 与 `craftsense-fit` 把决策日志写到 `results/run-XX/<臂>/decision-log.jsonl`（格式见 `docs/specs/2026-11-27-decision-log-format.md`）。`skill-creator` 不要求这份日志。打分仍写同一次运行的 `comparison.md`。日志不放进 `skills/`。
+7. **CraftSense 的运行轨迹**：`craftsense-build` 与 `craftsense-fit` 把决策日志写到 `results/run-XX/<臂>/decision-log.jsonl`（格式见 `craft-sense/references/decision-log-format.md`）。`skill-creator` 不要求这份日志。打分仍写同一次运行的 `comparison.md`。日志不放进 `skills/`。
 
 ## 怎么开一场任务
 

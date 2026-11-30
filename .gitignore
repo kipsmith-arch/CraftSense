@@ -17,7 +17,7 @@ datasets/**/*.zip
 datasets/**/*_test.*
 
 # experiments: 跟踪骨架与 Markdown；Agent 工作副本与大产物不入库
-experiments/.agents/
+.agents/
 # （当前 skills/results 以 md 占位为主）
 
 # 常见噪音
